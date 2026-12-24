@@ -1,107 +1,166 @@
 # Silk
 
-Silk is a browser-based skin for Decent Espresso machines running Decaid.
-It is an independent derivative of [Streamline.js 0.2.41](https://github.com/decentespresso/streamline-js/commit/6b7dec618309f62d5f95e6a7433df7800f8cf1a5).
+Silk is an independent skin for Decent Espresso machines running [Decaid](https://github.com/decentespresso/decaid). Choose a profile, set your dose and yield, then follow pressure, flow and weight as the shot runs.
 
-## Dashboard
+[Install Silk](#install-silk) · [Download Silk.zip](https://github.com/ODevStudio/Silk/releases/latest/download/Silk.zip) · [Release notes](https://github.com/ODevStudio/Silk/releases/latest)
 
-Swipe the profile deck, tap a card or use the arrow keys to switch.
-Hold a card to edit or replace a favorite. **Profiles** opens
-the searchable library. The deck, library and favorite picker show the
-programmed peak pressure, peak flow and starting temperature when available.
-A check marks the loaded profile while the highlight follows your preview.
-The star in the toolbar filters
-favorites; each row's star assigns, replaces or clears a favorite without
-loading that recipe. Empty slots are only shown when assigning a favorite.
-Confirm to load the selected profile. An active non-favorite gets its own
-temporary card without displacing any of the five saved profiles.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/preview/light.png">
+  <img alt="Silk dashboard with the Adaptive profile, an 18 g dose, a 36 g target and the last shot chart" src="docs/preview/dashboard.png">
+</picture>
 
-The header shows water and steam temperatures, tank level and connected
-scale weight. The wave icon reflects the calibrated tank volume, even
-when the number is in millimetres. Tap the weight to tare. Bengle adds
-the cup warmer and, with the probe attached, milk temperature. When DYE2
-is enabled, the tabs below the clock switch between profile favorites (P),
-automatic favorites (F) and recipes (R).
+<details>
+<summary><strong>Watch At the Bar</strong> · 26 seconds, silent</summary>
 
-The dashboard favors large tappable readings. Tap a value for a ruler,
-keyboard entry and recent values. Move the scale or tap a marked value,
-then Save. Open Settings from the top bar for more options. The labels and
-readings open the same picker. Hold a saved preset there to edit it;
-the settings icon in the grind picker opens grinder management.
-Steam time, steam flow, hot water volume and water temperature each have
-their own field. With an active milk temperature target, milk temperature
-replaces steam time, not steam flow.
-During extraction the disabled adjustments give way to live readings.
-Tap the chart to expand it. Tap again or press Escape to return. The
-button beside the profile name switches between brew focus and the
-dashboard during extraction. Neither view interrupts the shot.
-Below the chart, select Summary, Preinfusion or Extraction for the
-displayed shot. History, profiles and the editor still use the Streamline chart
-and data model.
+![Silk follows an espresso shot, milk temperature, hot water and a group flush, then shows all four themes](docs/preview/at-the-bar.avif)
 
-Open **Theme** on the dashboard and turn on **Reduced animations** to
-skip animated zooms, panel transitions and decorative motion on this device.
-The switch is off by default. Silk still respects the system's reduced
-motion preference when the switch is off.
+[Download the full-resolution MP4](https://github.com/ODevStudio/Silk/releases/download/v0.2.69/Silk-At-the-Bar.mp4) · 1080p, 60 fps
 
-**Orbit** opens when Decaid reports steam, hot water or a group flush, including
-starts from the group head. Tap the operation name to see the dashboard or
-the gauge icon to bring Orbit back. Neither action stops the machine.
+</details>
 
-- **Steam** shows delivery time or, with an armed milk probe, milk temperature.
-  The steam timer pauses during warm-up and breaks.
-- **Water** shows estimated volume, measured flow and the target temperature.
-- **Flush** shows the timer, group temperature and estimated volume.
+## Install Silk
 
-The `≈` sign marks volume estimated from flow since Silk first saw delivery.
-A missing reading shows as `--`. Orbit does not control automatic stopping.
+In Decaid, open **Launcher > Skins**, tap the cogwheel and choose **Install skin**.
 
-## Local preview
+### From GitHub (recommended)
 
-Run `node scripts/preview.mjs` with Node 22 and visit
-[127.0.0.1:49371](http://127.0.0.1:49371/). The server binds to loopback
-and injects sample data only in the preview. Add `?theme=light` or
-`?theme=dark` to choose a theme. Add `&ghc` to simulate a machine with
-its own group-head controls or `&milk` for a simulated Bengle milk probe.
-The demo exercises the dashboard, not an
-entire Decaid server: it does not persist to a machine, simulate every
-device capability, or implement firmware, account, plugin or maintenance services.
-Serving the production files directly, without this preview server, is
-**not** a simulator.
+1. Choose **GitHub Release**.
+2. In **Repository**, enter `ODevStudio/Silk`, not the full URL. Leave **Asset name** blank.
+3. Tap **Install**. Decaid downloads the latest release.
 
-## Install
+### From a ZIP file
 
-Use the Silk ZIP in Decaid's Launcher > Skins > cogwheel > Install skin >
-ZIP file. The install ID is `streamline.silk`. It does not replace the
-stock skin, but **uses the same Decaid workflow, profiles, favorites and
-shared settings**. Changes made in the installed skin can affect the machine
-and other skins. The [original manual](https://github.com/decentespresso/streamline-js/blob/6b7dec618309f62d5f95e6a7433df7800f8cf1a5/README.md) describes the stock layout.
+1. Download [Silk.zip](https://github.com/ODevStudio/Silk/releases/latest/download/Silk.zip) to your tablet or computer. Choose **Silk.zip**, not **Source code (zip)**.
+2. Leave it zipped. In **Install skin**, choose **ZIP file** and select **Silk.zip**.
 
-The skin shows a scale-loss warning once per shot, as in Streamline.
-Decaid can also flag an unconfirmed zero while a scale is connected.
-The warning does not control Bengle's firmware stop. Do not tare during a pour.
+After either method, select **Silk** under **Active Skin** and tap **Go to skin** (**Open in Browser** on Linux).
+
+<details>
+<summary>Install the development build instead</summary>
+
+Choose **GitHub Branch**. Enter `ODevStudio/Silk` in **Repository**, leave **Branch** set to `main` and tap **Install**. Select **Silk** under **Active Skin** and tap **Go to skin**.
+
+</details>
+
+> [!IMPORTANT]
+> Silk installs alongside Streamline as `streamline.silk`. Both skins use the same Decaid workflow, profiles, favorites and shared settings. Changes in Silk can affect the machine and other skins.
+
+## At the bar
+
+On machines with **group-head controls**, start and stop at the group head. Silk shows the chart or gauge automatically. Only machines without those controls show **Coffee**, **Water**, **Steam** and **Flush** buttons on screen.
+
+| Espresso · Classic Dark | Milk temperature · Satin Pearl |
+| :---: | :---: |
+| ![Pressure, flow and weight during extraction](docs/preview/espresso.png) | ![Milk probe reading and target temperature during steaming](docs/preview/milk.png) |
+| **Hot water · Classic Light** | **Group flush · Satin Graphite** |
+| ![Estimated hot water volume, target temperature and flow](docs/preview/water.png) | ![Flush countdown, group temperature and estimated volume](docs/preview/flush.png) |
+
+*The screenshots and film use simulated readings and the group-head layout.*
+
+### Before a shot
+
+- **Profiles:** Swipe, tap a card or use the arrow keys to browse. Open **Profiles** to search. The highlight follows your preview. The check mark stays on the loaded profile until you confirm a change.
+- **Favorites:** Hold a card to edit or replace it. Loading a profile outside your five favorites adds a temporary card.
+- **Quick adjustments:** Tap a label or value. Use the ruler, type a number or choose a recent value, then tap **Save**. Hold a preset to edit it.
+- **Scale:** Tap the weight in the header to tare **before** brewing. Do not tare during a pour.
+
+### During and after a shot
+
+Live readings replace the adjustments during extraction. Use the button next
+to the profile name to switch between brew focus and the dashboard. Tap the
+chart to expand it. Tap again or press Escape to return. Neither action
+interrupts the shot.
+
+Below the chart, select **Summary**, **Preinfusion** or **Extraction** to review
+the shot.
+
+Silk shows Streamline's scale-loss warning once per shot. Decaid can also
+report an unconfirmed zero while the scale is still connected. The warning
+does not control Bengle's firmware stop.
+
+### Steam, water and flush
+
+The **Orbit** gauge opens when Decaid reports an operation. Tap the operation
+name to see the dashboard or the gauge icon to return. Changing views does
+not stop the machine. Orbit does not control automatic stopping.
+
+- **Steam** shows time or, with an active milk probe target, milk temperature. The timer pauses during warm-up and breaks.
+- **Water** shows estimated volume, measured flow and target temperature.
+- **Flush** shows the countdown, group temperature and estimated volume.
+
+`≈` marks volume estimated from flow since Silk first detected delivery.
+`--` means a reading is unavailable.
+
+### Appearance and equipment
+
+Open **Theme** to switch between Classic Light, Classic Dark, Satin Pearl and
+Satin Graphite. Turn on **Reduced animations** to skip zooms, panel transitions
+and decorative motion on this device. The switch is off by default. Silk also
+respects the system's reduced motion preference.
+
+<details>
+<summary>Profile details, tank readings, Bengle and DYE2</summary>
+
+- Profile cards, the library and the favorite picker show programmed peak pressure, peak flow and starting temperature when available.
+- The library's toolbar star filters favorites. A row's star lets you assign, replace or clear a favorite without loading the profile. Empty slots appear only when assigning a favorite.
+- Open **Settings** from the top bar. To manage grinders, tap the settings icon in **Grind size**.
+- The header shows water and steam temperatures, tank level and scale weight. The wave icon reflects calibrated tank volume even when the reading is in millimetres.
+- Steam time, steam flow, hot water volume and water temperature have separate controls. On Bengle, the header also shows the cup warmer and, with the probe attached, milk temperature. A milk temperature target replaces steam time, not steam flow.
+- With DYE2 enabled, the tabs below the clock switch between profile favorites (**P**), automatic favorites (**F**) and recipes (**R**).
+
+</details>
 
 ## Development
 
-Run `npm ci`, `npm test`, and `npm run build`. With Playwright Chromium
-installed, run `node scripts/check-silk.mjs` (or add `--edge` on Windows).
-Add `--languages` to check the adjustment labels in every selectable
-language at both phone and tablet sizes.
-Run `npm run build:locales` after changing the translation sheet or its English fallbacks.
-For a local performance run, `node scripts/measure-silk.mjs --edge` uses 100 simulated
-profiles and a 67 ms sensor interval. It measures startup, idle, navigation and a shot
-with 4x CPU throttling. Pass `--native` to run without throttling.
+<details>
+<summary>Preview the dashboard without a machine</summary>
 
-Build a local ZIP from a committed revision with:
+With Node.js 22, run `node scripts/preview.mjs` and open
+[127.0.0.1:49371](http://127.0.0.1:49371/).
+
+- [Group-head controls, Satin Graphite](http://127.0.0.1:49371/?ghc&theme=dark&style=satin)
+- [On-screen controls and a simulated Bengle milk probe, Satin Pearl](http://127.0.0.1:49371/?milk&theme=light&style=satin)
+
+Use `?theme=light` or `?theme=dark` for the Classic themes. Add `&ghc` for
+group-head controls or `&milk` for the milk probe.
+
+The preview server binds to loopback and injects sample data. It does not
+write to a machine or simulate every device capability, firmware, account,
+plugin or maintenance service. Serving the production files directly is
+**not** a simulator.
+
+</details>
+
+<details>
+<summary>Build, test and package Silk</summary>
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+- With Playwright Chromium installed, run `node scripts/check-silk.mjs`. Add `--edge` on Windows or `--languages` to check adjustment labels in every selectable language at phone and tablet sizes.
+- Run `npm run build:locales` after changing the translation sheet or its English fallbacks.
+- Run `node scripts/measure-silk.mjs --edge` to measure startup, idle, navigation and a shot with 100 simulated profiles, a 67 ms sensor interval and 4x CPU throttling. Pass `--native` to disable throttling.
+
+Package a committed revision:
 
 ```sh
 git archive --format=zip -o ../Silk.zip HEAD index.html share.html dye-return.html skin-manifest.json src LICENSE.txt
 ```
 
-## License
+</details>
 
-Silk modifies the Streamline.js dashboard, controls, themes and settings.
-It retains the original Decent Espresso copyright and
+## Credits and license
+
+Silk is based on [Streamline.js 0.2.41](https://github.com/decentespresso/streamline-js/commit/6b7dec618309f62d5f95e6a7433df7800f8cf1a5).
+It changes the dashboard, controls, themes and settings. History, profiles
+and the editor retain Streamline's chart and data model. See the
+[original manual](https://github.com/decentespresso/streamline-js/blob/6b7dec618309f62d5f95e6a7433df7800f8cf1a5/README.md)
+for the stock layout.
+
+Silk retains the Decent Espresso copyright and
 [GPL-3.0-or-later notice](LICENSE.txt). See the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)
 for the full terms. The [Lucide icons](src/ui/lucide/LICENSE) and
 [keypress sound](src/sounds/README.md) retain their upstream notices.
