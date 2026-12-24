@@ -1,0 +1,327 @@
+:root {
+    --silk-ground: #fff;
+    --silk-panel: #f5f6f7;
+    --silk-ink: #17191c;
+    --silk-muted: #626671;
+    --silk-edge: #1017251a;
+    --silk-tint: #0a16220c;
+    --silk-glint: #ffffffc7;
+    --silk-key: #00765d;
+    --silk-action: #00755f;
+    --silk-flow: #006ed2;
+    --silk-temp: #c62850;
+    --silk-weight: #a45b0a;
+    --silk-rise: 0 5px 16px #132a3510, inset 0 1px var(--silk-glint);
+    --silk-ease: cubic-bezier(.2,.8,.25,1);
+    --silk-number-weight: 300;
+    --silk-large-number-weight: 200;
+}
+
+@media (orientation: portrait) {
+    :root { --silk-large-number-weight: var(--silk-number-weight); }
+}
+
+:root[data-theme="dark"] {
+    --silk-ground: #101113;
+    --silk-panel: #191a1e;
+    --silk-ink: #f8f9fa;
+    --silk-muted: #acafb9;
+    --silk-edge: #ffffff19;
+    --silk-tint: #ffffff0d;
+    --silk-glint: #ffffff13;
+    --silk-key: #59e4b7;
+    --silk-action: #147461;
+    --silk-flow: #69b8ff;
+    --silk-temp: #ff8098;
+    --silk-weight: #ffc071;
+    --silk-rise: 0 6px 16px #00000029, inset 0 1px var(--silk-glint);
+}
+
+:root[data-theme] {
+    --bgmain-color: var(--silk-ground);
+    --text-primary: var(--silk-ink);
+    --box-color: var(--silk-panel);
+    --border-primary: var(--silk-edge);
+    --border-graph-grid: var(--silk-edge);
+    --card-bg: var(--silk-ground);
+    --bg-secondary: var(--silk-panel);
+    --profileselectorbg: var(--silk-ground);
+    --button-primary-bg: var(--silk-action);
+    --button-primary-tint: color-mix(in srgb, var(--silk-key) 14%, transparent);
+    --button-grey: var(--silk-tint);
+    --action-label: var(--silk-key);
+    --tab-text-inactive: var(--silk-muted);
+    --data-card-title-text-color: var(--silk-muted);
+    --settings-label-color: var(--silk-key);
+    --status-clickable-color: var(--silk-flow);
+    --status-green-color: var(--silk-key);
+    --status-ready-green: var(--silk-key);
+    --status-red-color: var(--silk-temp);
+    --status-busy-color: var(--silk-muted);
+    --heatingstatus: var(--silk-flow);
+    --mimoja-blue-v2: var(--silk-action);
+    --mimoja-blue: var(--silk-action);
+}
+
+html[data-theme] body {
+    background: var(--silk-ground);
+    color: var(--silk-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+#main-page {
+    --left-label-text: var(--silk-ink);
+    --low-contrast-white: var(--silk-muted);
+    --preset-value-color: var(--silk-muted);
+    --preset-label-selected-color: var(--silk-key);
+    --mimoja-blue-v2: var(--silk-key);
+    --profile-button-background-color: var(--silk-tint);
+    --profile-button-outline-color: var(--silk-edge);
+    --profile-button-text-color: var(--silk-ink);
+}
+
+#main-page * { letter-spacing: 0; }
+
+#scaled-content :is(button,[role=button]) {
+    -webkit-tap-highlight-color: transparent;
+    transition: scale .22s var(--silk-ease), background-color .25s, box-shadow .25s, color .2s, border-color .2s;
+}
+
+#scaled-content :is(button,[role=button]):enabled:active { scale: .94; }
+
+#scaled-content :focus-visible {
+    outline: 4px solid var(--silk-flow);
+    outline-offset: 3px;
+}
+
+#main-page > header {
+    --silk-header-inset: 36px;
+    --silk-tool-gap: 12px;
+    --silk-tool-size: 68px;
+    background: linear-gradient(118deg, var(--silk-panel), var(--silk-ground));
+    border-color: var(--silk-edge);
+}
+
+.silk-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: absolute;
+    top: var(--silk-tools-y);
+    left: var(--silk-header-inset);
+    transform: translateY(-50%);
+}
+
+.silk-brand {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: calc(4 * var(--silk-tool-size) + 3 * var(--silk-tool-gap));
+    font-size: 46px;
+    font-weight: 650;
+    line-height: 1;
+}
+
+.silk-brand::before {
+    content: "";
+    width: 50px;
+    height: 60px;
+    background: var(--silk-key);
+    -webkit-mask: url(../ui/lucide/audio-waveform.svg) center/contain no-repeat;
+    mask: url(../ui/lucide/audio-waveform.svg) center/contain no-repeat;
+}
+
+.silk-brand time {
+    margin-left: 12px;
+    color: var(--silk-muted);
+    font-size: 34px;
+    font-weight: var(--silk-number-weight);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#main-page #dye-strip {
+    left: 378px !important;
+    top: calc(var(--deck-top) + var(--deck-height) / 2);
+    transform: translateY(-50%);
+    gap: 16px;
+}
+
+#subpage-host #edit_profile { color: var(--silk-key); }
+
+#main-page #header-right-controls {
+    top: var(--silk-tools-y);
+    transform: translateY(-50%);
+    right: var(--silk-header-inset);
+    gap: var(--silk-tool-gap);
+    max-width: 432px;
+}
+
+#main-page #header-right-controls button,
+#main-page button.header-icon-btn {
+    width: var(--silk-tool-size);
+    height: var(--silk-tool-size);
+    border: 1px solid var(--silk-edge);
+    border-radius: 50%;
+    background: var(--silk-tint);
+    color: var(--silk-ink);
+    box-shadow: inset 0 1px var(--silk-glint);
+}
+
+#main-page button.header-icon-btn {
+    width: 57px;
+    height: 57px;
+    display: grid;
+    place-items: center;
+}
+
+#main-page #header-right-controls :is(#settings-btn,#sleep-button) {
+    font-size: 0 !important;
+    flex-shrink: 0;
+}
+
+#main-page .header-icon-btn img { display: none; }
+#main-page #settings-btn { --glyph: url(../ui/lucide/settings-2.svg); }
+#main-page #silk-theme-btn { --glyph: url(../ui/lucide/contrast.svg); }
+#main-page #sleep-button { --glyph: url(../ui/lucide/moon.svg); }
+#main-page #sleep-button[data-i18n-key=awake] { --glyph: url(../ui/lucide/sun.svg); }
+#main-page #profile-edit-btn { --glyph: url(../ui/lucide/pencil-line.svg); }
+
+#main-page :is(button.header-icon-btn,#settings-btn,#sleep-button,#silk-theme-btn)::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 32px;
+    background-color: currentColor;
+    -webkit-mask: var(--glyph) center/contain no-repeat;
+    mask: var(--glyph) center/contain no-repeat;
+}
+#main-page .header-icon-btn::before { width: 27px; height: 27px; }
+#main-page #fullscreen-toggle-btn svg { width: 35px; height: 35px; }
+
+#main-page #header-right-controls :is([data-plugin-surface],#dye-open-btn) {
+    width: auto;
+    min-width: 68px;
+    max-width: 110px;
+    padding-inline: 8px;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+body #help-overlay-btn:not([aria-pressed=true]) {
+    color: var(--silk-ink);
+    background: var(--silk-panel);
+    border: 1px solid var(--silk-edge);
+    box-shadow: var(--silk-rise);
+    border-radius: 50%;
+}
+
+body #help-overlay-btn:not(.help-btn--webview) {
+    height: 36px;
+    width: 36px;
+    bottom: 8px;
+    right: 8px;
+    font-size: 20px;
+}
+
+#subpage-host #subpage-header {
+    background: var(--silk-panel);
+    border-color: var(--silk-edge);
+}
+
+body .context-menu {
+    --profile-button-background-color: var(--silk-tint);
+    --border-color: var(--silk-edge);
+    box-shadow: 0 16px 48px #0003, inset 0 0 0 1px var(--silk-edge);
+}
+body .context-menu .context-menu__item--danger { color: var(--silk-temp); }
+body .context-menu .context-menu__item:hover:not(.context-menu__item--danger) { color: var(--silk-key); }
+
+#subpage-host .btn:not(:disabled):is(#edit_profile,.btn-outline) {
+    background: var(--silk-tint);
+    color: var(--silk-key);
+    border-color: var(--silk-edge);
+}
+
+#subpage-host :is(#profile-list,#settings-body) {
+    scrollbar-color: var(--silk-muted) transparent;
+}
+
+@media (hover: hover) {
+    #main-page #header-right-controls button:hover,
+    #main-page .header-icon-btn:hover,
+    #main-page #shot-settings button:hover {
+        border-color: var(--silk-key);
+        box-shadow: var(--silk-rise);
+    }
+}
+
+@keyframes silk-enter {
+    from { opacity: .3; translate: 0 12px; }
+}
+
+@keyframes silk-trace {
+    from { clip-path: inset(-10% 100% -10% 0); }
+    to { clip-path: inset(-10% 0 -10% 0); }
+}
+
+@keyframes silk-dial-in {
+    from { opacity: 0; transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #scaled-content.scaled #profile-fav-nav,
+    #subpage-host > div,
+    #scaled-content.scaled #shot-history-info,
+    #scaled-content.scaled #shot-data-panel {
+        animation: silk-enter .38s var(--silk-ease);
+    }
+    #main-page.chart-zoomed #zoom-dialin {
+        animation: silk-dial-in .24s .1s var(--silk-ease) backwards;
+    }
+
+    @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+        dialog:is(#silk-appearance,.silk-picker,.silk-slots),
+        dialog:is(.silk-picker,.silk-slots)::backdrop {
+            transition: opacity .15s, transform .15s ease-in,
+                display .15s allow-discrete, overlay .15s allow-discrete;
+        }
+        dialog.silk-slots { position: fixed; inset: 0; }
+        dialog:is(#silk-appearance,.silk-picker,.silk-slots)[open] {
+            animation: none;
+            transition: opacity .18s, transform .28s var(--silk-ease);
+        }
+        dialog:is(#silk-appearance,.silk-picker,.silk-slots):not([open]),
+        dialog:is(.silk-picker,.silk-slots):not([open])::backdrop {
+            pointer-events: none;
+            interactivity: inert;
+            opacity: 0;
+        }
+        dialog:is(#silk-appearance,.silk-picker,.silk-slots):not([open]) {
+            transform: translateY(8px) scale(.97);
+        }
+        @starting-style {
+            dialog:is(#silk-appearance,.silk-picker,.silk-slots)[open] {
+                opacity: 0;
+                transform: translateY(14px) scale(.96);
+            }
+            dialog:is(.silk-picker,.silk-slots)[open]::backdrop { opacity: 0; }
+        }
+    }
+}
+
+html[data-reduced-motion] body :not(.loading),
+html[data-reduced-motion] body *::before,
+html[data-reduced-motion] body *::after,
+html[data-reduced-motion] dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #scaled-content *, #scaled-content *::before, #scaled-content *::after {
+        transition-duration: 0s !important;
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

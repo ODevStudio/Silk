@@ -1,0 +1,244 @@
+#shot-settings > h2 {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: 24px;
+    text-align: left;
+    color: var(--silk-ink);
+    height: 64px;
+    padding-inline: 12px;
+}
+
+#main-page #shot-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 76px repeat(3, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    padding: 22px 34px 20px;
+    background: linear-gradient(155deg, var(--silk-panel), color-mix(in srgb, var(--silk-panel), var(--silk-ground) 60%));
+}
+
+#shot-settings [id$="-section"] {
+    padding: 0 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 12px;
+    border-top: 1px solid var(--silk-edge);
+    cursor: pointer;
+}
+
+#shot-settings :is(#grind-section,#dose-section) { border-top: 0; }
+#shot-settings :is(#steam-section,#steam-flow-section) { grid-row: 4; }
+#shot-settings :is(#hotwater-section,#hot-water-temp-section) { grid-row: 6; }
+#shot-settings :is(#flush-section,#steam-options) { grid-row: 7; }
+#shot-settings :is(#steam-section,#hotwater-section):has([data-plugin-surface^="mode-value:"]) {
+    grid-column: 1 / -1;
+}
+#shot-settings [id$="-section"]:has([data-plugin-surface^="mode-value:"]) + :is(#steam-flow-section,#hot-water-temp-section),
+#shot-settings:has([data-plugin-surface="mode-value:steam"]) #steam-options {
+    display: none;
+}
+
+#shot-settings .silk-caption {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 30px;
+    white-space: nowrap;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--silk-muted);
+}
+.silk-caption > span {
+    width: calc(100% - 20px);
+}
+
+#steam-options:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--silk-edge);
+}
+#steam-options button {
+    flex: 1;
+    background: var(--silk-tint);
+    font-size: 22px;
+    font-weight: 550;
+    min-height: 64px;
+    border-radius: 12px;
+}
+#steam-options button[aria-pressed=true] {
+    color: var(--silk-key);
+}
+
+#shot-settings .silk-caption > span::after {
+    content: "";
+    display: inline-block;
+    background: currentColor;
+    -webkit-mask: url(../ui/lucide/chevron-right.svg) center/contain no-repeat;
+    mask: url(../ui/lucide/chevron-right.svg) center/contain no-repeat;
+    width: 22px;
+    height: 22px;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+#shot-settings [id$="-section"] > .relative {
+    width: 100%;
+    height: auto;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+}
+
+#shot-settings .relative > [aria-labelledby] {
+    position: static;
+    transform: none;
+    width: 100%;
+    text-align: left;
+}
+
+#shot-settings [id$="-value"]:not(#drink-ratio-value) {
+    display: block;
+    font-size: 43px;
+    font-weight: var(--silk-large-number-weight);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    color: var(--silk-ink);
+    border-radius: 8px;
+}
+
+#shot-settings #drink-ratio-value {
+    color: var(--silk-muted);
+    font-weight: var(--silk-number-weight);
+    position: absolute;
+    top: 100%;
+    font-size: 18px;
+}
+
+#shot-settings #steam-flow-value::after {
+    content: " ml/s";
+    font-size: 23px;
+    color: var(--silk-muted);
+}
+
+#shot-settings #steam-auto-presets {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    gap: 5px;
+}
+#steam-auto-presets:not(.hidden,[hidden]) { display: flex; flex-wrap: wrap; }
+#shot-settings [data-plugin-surface^="mode-value:"] {
+    position: absolute;
+    inset: 0;
+    transform: none;
+    font-weight: 500;
+    font-size: 34px;
+    text-align: left;
+    width: 100%;
+    height: fit-content;
+}
+#shot-settings [id$="-section"]:has([data-agent-id$=":tile-mode"],[data-agent-id$=":tile-line"]) {
+    gap: 29px;
+}
+#shot-settings [id$="-section"]:has([data-plugin-surface^="mode-presets:"]) [id$="-value"] {
+    line-height: 1.15;
+}
+#shot-settings [data-agent-id$=":tile-hint"] {
+    max-width: 100% !important;
+}
+#shot-settings [id$="-section"] .relative > [data-plugin-surface^="mode-presets:"] {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    font-size: 18px;
+    justify-content: space-between;
+}
+#shot-settings [data-plugin-surface^="mode-presets:"] button { color: var(--silk-key); }
+#steam-auto-presets button {
+    background: var(--silk-tint);
+    padding-inline: 8px;
+    border-radius: 12px;
+}
+#steam-auto-presets .preset-active { color: var(--silk-key); }
+#auto-steam-less { --icon: url(../ui/lucide/minus.svg); }
+#auto-steam-more { --icon: url(../ui/lucide/plus.svg); }
+#auto-steam-less::after, #auto-steam-more::after {
+    content: "";
+    display: block;
+    width: 30px;
+    height: 36px;
+    mask: var(--icon) center / contain no-repeat;
+    background: currentColor;
+}
+
+#main-page.chart-zoomed #shot-settings,
+#silk-readings[hidden], #main-page.chart-zoomed #silk-readings,
+#main-page #shot-settings.silk-pulling {
+    display: none;
+}
+
+#silk-readings {
+    display: flex;
+    width: 480px;
+    flex-shrink: 0;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: 16px 52px;
+    background: var(--silk-panel);
+    border-right: 1px solid var(--silk-edge);
+}
+
+#silk-readings div {
+    color: var(--silk-ink);
+    position: relative;
+    white-space: nowrap;
+}
+#silk-readings span {
+    display: block;
+    color: var(--silk-muted);
+    font-size: 25px;
+    font-weight: 400;
+}
+#silk-readings strong {
+    font-size: 76px;
+    line-height: 1.4;
+    font-weight: var(--silk-large-number-weight);
+    font-variant-numeric: tabular-nums;
+}
+#silk-readings small {
+    color: var(--silk-muted);
+    font-size: 34px;
+    font-weight: var(--silk-number-weight);
+    margin-left: 12px;
+}
+#silk-readings i, #silk-readings div:has(i)::before {
+    content: "";
+    display: block;
+    height: 7px;
+    width: 100%;
+    position: absolute;
+    bottom: -6px;
+    background-color: var(--trace);
+    border-radius: 7px;
+    transform-origin: left center;
+}
+#silk-readings div:has(i)::before { opacity: .14; }
+#silk-readings [data-reading=pressure] { --trace: var(--silk-key); }
+#silk-readings [data-reading=flow] { --trace: var(--silk-flow); }
+#silk-readings [data-reading=weight] { --trace: var(--silk-weight); }
+#silk-readings [data-reading=weightFlow] strong { font-size: 42px; }
+
+@media (hover: hover) {
+    #shot-settings [id$="-section"] [id$="-value"]:hover { color: var(--silk-key); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #silk-readings:not([hidden]) > div, #shot-settings > [id$="-section"] {
+        animation: silk-enter .35s var(--silk-ease);
+    }
+    #silk-readings i { transition: transform 110ms linear; }
+}

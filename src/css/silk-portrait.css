@@ -1,0 +1,99 @@
+@media (orientation: portrait) {
+    body:has(#main-page:not(.chart-zoomed,[data-orbit]) #ghc-controls.silk-running):has(#subpage-host:empty) #app-toast {
+        top: 14vw;
+        bottom: auto;
+    }
+    #main-page {
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+    #main-page > header {
+        --silk-header-inset: 26px;
+        --silk-tool-size: 74px;
+        zoom: 2.4;
+    }
+    #main-page #dye-strip {
+        left: 0 !important;
+        padding: 10px 26px;
+        top: calc(var(--deck-top) + 18px);
+        translate: none;
+        transform: none;
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+    }
+    #main-page #dye-strip button {
+        flex-shrink: 0;
+        scroll-snap-align: center;
+        touch-action: pan-x !important;
+    }
+    #main-page:not(.chart-zoomed) > .flex-grow,
+    #main-page:not(.chart-zoomed) main {
+        display: contents;
+    }
+    #main-page:not(.chart-zoomed) #main-row {
+        flex: 0 0 auto;
+        flex-direction: column;
+        overflow: hidden;
+        zoom: 2;
+    }
+    #main-page:not(.chart-zoomed,[data-orbit]) #main-row {
+        max-height: calc(100% - 488px);
+    }
+    #main-page.silk-focus:not(.chart-zoomed) #main-row {
+        max-height: calc(100% - 420px);
+    }
+    #main-page:not(.chart-zoomed) #main-row > div {
+        flex: 0 1 752px;
+        min-height: 0;
+    }
+    #main-page:not(.chart-zoomed) .chart-header-band > div > div:first-child {
+        max-width: 53%;
+    }
+    #main-page:not(.chart-zoomed) #machine-status {
+        font-size: 25px;
+        max-width: 390px;
+        white-space: normal;
+    }
+    #main-page:not(.chart-zoomed) #shot-settings {
+        zoom: 3;
+        width: 100%;
+        order: 2;
+        min-height: 1000px;
+    }
+    #main-page #silk-readings {
+        order: 1;
+        zoom: 2;
+        width: 100%;
+        flex-direction: row;
+        align-items: end;
+        padding: 28px 20px;
+    }
+    #main-page #silk-readings strong { font-size: 44px; }
+    #main-page #silk-readings small { font-size: 22px; }
+    #main-page #silk-readings [data-reading=weightFlow] { display: none; }
+    #main-page.chart-zoomed #main-row { zoom: 1.55; }
+    #subpage-host #subpage-header:has(#confirm-profile-btn) { zoom: 2.2; }
+    #subpage-host #profile-editor-grid:has(#profile-list) {
+        display: flex;
+        flex-direction: column;
+        zoom: 2;
+    }
+    #subpage-host #profile-editor-grid:has(#profile-list) > #left-panel {
+        width: 100% !important;
+        flex: 0 0 47%;
+        min-height: 0;
+        border-bottom: 1px solid var(--silk-edge);
+    }
+    #subpage-host #profile-editor-grid:has(#profile-list) > #right-panel {
+        width: 100% !important;
+        flex: 1;
+        min-height: 0;
+    }
+    #subpage-host #profile-editor-grid:has(#profile-list) > #separator { display: none; }
+    #subpage-host #profile_notes { height: 22%; }
+    #subpage-host #profile-list { margin-right: 88px; }
+    #subpage-host #profile-list [data-profile-key] { font-size: 32px; }
+}

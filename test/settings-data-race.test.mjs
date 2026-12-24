@@ -1,0 +1,243 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const source = readFileSync(new URL('../src/settings/settings-data.js', import.meta.url), 'utf8')
+    .replace(/^import .*;\r?\n/gm, '')
+    .replaceAll('export ', '');
+
+function createSettingsData({ getReaSettings = async () => ({}), setReaSettings, getSetting = async () => undefined, setSetting = async () => undefined }) {
+    return new Function(
+        'getReaSettings', 'setReaSettings', 'openDB', 'getSetting', 'setSetting',
+        `${source}\nreturn { getSnapshot, getPendingReaChanges, updateReaSetting, saveSettingsData, startSettingsData };`
+    )(
+        getReaSettings,
+        setReaSettings,
+        async () => {},
+        getSetting,
+        setSetting
+    );
+}
+
+test('an edit made during save remains pending', async () => {
+    const finishes = [];
+    const sent = [];
+    const settings = createSettingsData({ setReaSettings: changes => {
+        sent.push(changes);
+        return new Promise(resolve => { finishes.push(resolve); });
+    } });
+
+    settings.updateReaSetting('weightFlowMultiplier', 1.1);
+    const save = settings.saveSettingsData();
+    settings.updateReaSetting('weightFlowMultiplier', 1.2);
+    assert.deepEqual(settings.getPendingReaChanges(), { weightFlowMultiplier: 1.2 });
+    assert.equal(settings.getSnapshot().rea.weightFlowMultiplier, 1.2);
+    finishes[0]();
+    await new Promise(resolve => setImmediate(resolve));
+    finishes[1]();
+    await save;
+
+    assert.deepEqual(sent, [{ weightFlowMultiplier: 1.1 }, { weightFlowMultiplier: 1.2 }]);
+    assert.deepEqual(settings.getPendingReaChanges(), {});
+    assert.equal(settings.getSnapshot().rea.weightFlowMultiplier, 1.2);
+    assert.equal(settings.getSnapshot().dirty, false);
+});
+
+test('overlapping saves are serialized and persist the newest edit last', async () => {
+    const sent = [];
+    const finishes = [];
+    const settings = createSettingsData({
+        setReaSettings: changes => new Promise(resolve => {
+            sent.push(changes);
+            finishes.push(resolve);
+        })
+    });
+
+    settings.updateReaSetting('weightFlowMultiplier', 1.1);
+    const first = settings.saveSettingsData();
+    settings.updateReaSetting('weightFlowMultiplier', 1.2);
+    const second = settings.saveSettingsData();
+
+    assert.strictEqual(second, first);
+    assert.deepEqual(sent, [{ weightFlowMultiplier: 1.1 }]);
+    finishes[0]();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(sent, [{ weightFlowMultiplier: 1.1 }, { weightFlowMultiplier: 1.2 }]);
+    finishes[1]();
+    await Promise.all([first, second]);
+    assert.equal(settings.getSnapshot().rea.weightFlowMultiplier, 1.2);
+    assert.equal(settings.getSnapshot().dirty, false);
+});
+
+test('startup refresh cannot overwrite a successful save', async () => {
+    let finishRefresh;
+    const writes = [];
+    const settings = createSettingsData({
+        getReaSettings: () => new Promise(resolve => { finishRefresh = resolve; }),
+        setReaSettings: async () => {},
+        setSetting: async (key, value) => { writes.push([key, value]); }
+    });
+
+    const { refresh } = settings.startSettingsData();
+    settings.updateReaSetting('weightFlowMultiplier', 1.2);
+    await settings.saveSettingsData();
+    finishRefresh({ weightFlowMultiplier: 1 });
+    await refresh;
+
+    assert.equal(settings.getSnapshot().rea.weightFlowMultiplier, 1.2);
+    assert.equal(writes.filter(([key]) => key === 'settings-rea').at(-1)[1].weightFlowMultiplier, 1.2);
+});
+
+test('startup hydration cannot overwrite a successful save', async () => {
+    let finishHydration;
+    let settingsBackupReads = 0;
+    const settings = createSettingsData({
+        getReaSettings: () => new Promise(() => {}),
+        setReaSettings: async () => {},
+        getSetting: async key => {
+            if (key !== 'settingsBackup' || settingsBackupReads++ > 0) return undefined;
+            return new Promise(resolve => { finishHydration = resolve; });
+        }
+    });
+
+    const { hydration } = settings.startSettingsData();
+    settings.updateReaSetting('weightFlowMultiplier', 1.2);
+    await settings.saveSettingsData();
+    finishHydration({ ts: Date.now(), rea: { weightFlowMultiplier: 1 } });
+    await hydration;
+
+    assert.equal(settings.getSnapshot().rea.weightFlowMultiplier, 1.2);
+});
+
+test('failed startup refresh preserves a valid cached setting', async () => {
+    let finishHydration;
+    const writes = [];
+    const settings = createSettingsData({
+        getReaSettings: async () => null,
+        setReaSettings: async () => {},
+        getSetting: async key => key === 'settingsBackup'
+            ? undefined
+            : new Promise(resolve => { finishHydration = resolve; }),
+        setSetting: async (key, value) => { writes.push([key, value]); }
+    });
+
+    const { hydration, refresh } = settings.startSettingsData();
+    await refresh;
+    finishHydration({ weightFlowMultiplier: 1.2, volumeFlowMultiplier: 0.4 });
+    await hydration;
+
+    assert.deepEqual(settings.getSnapshot().rea, { weightFlowMultiplier: 1.2, volumeFlowMultiplier: 0.4 });
+    assert.equal(writes.some(([key, value]) => key === 'settings-rea' && value === null), false);
+    assert.match(settings.getSnapshot().error, /returned no data/);
+});
+
+// ── A background refresh must not discard unsaved edits ─────────────────────
+//
+// The settings page renders from an IDB-backed cache immediately and fetches
+// from the network in the background, so the page is editable before the fetch
+// lands. `rea` merged its staged edits over the fetched values; `de1`,
+// `de1Advanced` and the workflow blocks did not, so a preload arriving mid-edit
+// reset the displayed value to the machine's. The Fan Threshold stepper reads
+// the displayed number, so the next tap stepped from the wrong base and saved a
+// value the user never chose. While the DE1 is unreachable the page re-preloads
+// every 3 seconds, which made this near-certain rather than a narrow race.
+
+const settingsSource = readFileSync(new URL('../src/settings/settings.js', import.meta.url), 'utf8');
+test('leaving Grinder before the initial read finishes cancels painting and polling', async () => {
+    const source = readFileSync(new URL('../src/settings/categories/connections.js', import.meta.url), 'utf8');
+    const mount = source.match(/(?:async )?function mountGrinder\(container\) \{[\s\S]*?\r?\n\}/)[0];
+    const devices = Promise.withResolvers();
+    const container = { addEventListener() {}, removeEventListener() {}, innerHTML: 'next category' };
+    let polls = 0;
+    const mountGrinder = new Function('getGrinderDevices', 'getReaSettings', 'document', 'isPluginOverlayOpen',
+        'closePluginOverlay', 'setInterval', 'POLL_MS', 'view', 'translatePage', 'logger', `${mount}\nreturn mountGrinder;`)(
+        () => devices.promise, async () => ({}), container, () => false, () => {}, () => polls++, 3000,
+        () => 'grinder', () => {}, { warn: assert.fail });
+    const dispose = mountGrinder(container);
+    assert.equal(typeof dispose, 'function');
+    dispose();
+    devices.resolve([]);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(container.innerHTML, 'next category');
+    assert.equal(polls, 0);
+});
+
+test('an abandoned settings mount cannot start a background refresh after the backup read', async () => {
+    const body = settingsSource.match(/export async function initializeSettings\([\s\S]*?\n    preloadSettings\(\);/)[0];
+    let current = true;
+    const initialize = new Function('readSettingsLocation', 'resetPendingChanges', 'preSeedFromIDB', 'preloadSettings',
+        `let machineDriftChecked; ${body.replace('export ', '')} } return initializeSettings;`)(
+        () => null, () => {}, async () => { current = false; }, () => assert.fail('stale preload'));
+    await initialize({ isCurrent: () => current });
+});
+
+test('cancelled changes never mutate the shared API readings', () => {
+    const apply = settingsSource.match(/function applySettingsResult\(key, value\) \{[\s\S]*?\r?\n\}/)[0];
+    const cache = {};
+    const publish = new Function('settingsCache', 'pendingChanges', 'setSetting', 'mergeStagedOverFetched',
+        `${apply}\nreturn applySettingsResult;`)(cache, {}, async () => {}, mergeStagedOverFetched);
+    for (const key of ['rea', 'de1', 'de1Advanced']) {
+        const api = { value: 1 };
+        publish(key, api);
+        cache[key].value = 2;
+        assert.equal(api.value, 1);
+    }
+});
+
+const mergeStagedOverFetched = (() => {
+    const match = settingsSource.match(/export function mergeStagedOverFetched\(fetched, staged\) \{[\s\S]*?\r?\n\}/);
+    assert.ok(match, 'mergeStagedOverFetched not found in settings.js');
+    return new Function(`${match[0].replace('export ', '')}\nreturn mergeStagedOverFetched;`)();
+})();
+
+test('a staged edit survives a slower fetch that started before it', () => {
+    const merged = mergeStagedOverFetched({ fan: 40, flushTemp: 90 }, { fan: 45 });
+    assert.equal(merged.fan, 45);
+    assert.equal(merged.flushTemp, 90, 'untouched fields still come from the machine');
+});
+
+test('with nothing staged the fetched settings are used as they are', () => {
+    const fetched = { fan: 40 };
+    assert.equal(mergeStagedOverFetched(fetched, {}), fetched);
+});
+
+test('a failed fetch is passed through rather than turned into an object', () => {
+    // The caller distinguishes null (unreachable, show the retry page) from an
+    // empty object, so merging must not manufacture one.
+    assert.equal(mergeStagedOverFetched(null, { fan: 45 }), null);
+    assert.equal(mergeStagedOverFetched(undefined, { fan: 45 }), undefined);
+});
+
+test('a staged zero is kept, not treated as absent', () => {
+    // 0 is a real value here: fan threshold 0 and steam target 0 both mean
+    // something, so a falsy check instead of a key check would drop them.
+    assert.equal(mergeStagedOverFetched({ fan: 40 }, { fan: 0 }).fan, 0);
+});
+
+const stageWorkflowField = (() => {
+    const match = settingsSource.match(/export function stageWorkflowField\(pending, block, key, value\) \{[\s\S]*?\r?\n\}/);
+    assert.ok(match, 'stageWorkflowField not found in settings.js');
+    return new Function(`${match[0].replace('export ', '')}\nreturn stageWorkflowField;`)();
+})();
+
+test('staging one workflow field stages only that key, then adds others', () => {
+    const pending = {};
+    stageWorkflowField(pending, 'steamSettings', 'flow', 1.5);
+    assert.deepEqual(pending, { steamSettings: { flow: 1.5 } });
+    stageWorkflowField(pending, 'steamSettings', 'duration', 0);
+    assert.deepEqual(pending, { steamSettings: { flow: 1.5, duration: 0 } });
+});
+
+test('workflow blocks are staged separately', () => {
+    const pending = {};
+    stageWorkflowField(pending, 'steamSettings', 'flow', 1.5);
+    stageWorkflowField(pending, 'hotWaterData', 'volume', 100);
+    assert.deepEqual(pending, { steamSettings: { flow: 1.5 }, hotWaterData: { volume: 100 } });
+});
+
+test('a partially staged block keeps the fetched duration', () => {
+    const pending = {};
+    stageWorkflowField(pending, 'steamSettings', 'flow', 1.5);
+    const merged = mergeStagedOverFetched({ duration: 35, flow: 1 }, pending.steamSettings);
+    assert.deepEqual(merged, { duration: 35, flow: 1.5 });
+});

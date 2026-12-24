@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content">
+    <title>Silk | Streamline</title>
+    <link rel="preload" href="src/ui/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="src/ui/Inter-Light.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="src/ui/Inter-ExtraLight.woff2" as="font" type="font/woff2" crossorigin media="(orientation: landscape)">
+    <link rel="preload" href="src/ui/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="src/ui/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <script type="importmap">
+    {
+        "imports": {
+            "src/": "./src/"
+        }
+    }
+    </script>
+    <script>
+        (function() {
+            // Paint only — never write the fallback back to localStorage. A stock
+            // 'light' recorded here is indistinguishable from a deliberate choice,
+            // and settingsSync.hydrate() would seed it into Decaid's KV, where it
+            // then wins over the dark theme the user really picked.
+            //
+            // 'theme' is the user's own choice and outranks everything.
+            // 'theme-decaid' is the paint cache for Decaid's themeMode, which
+            // ui.js only learns a REST round-trip later — without it a Decaid
+            // set to dark flashes light on every boot. See theme-policy.js.
+            document.documentElement.setAttribute(
+                'data-theme',
+                localStorage.getItem('theme')
+                    || localStorage.getItem('theme-decaid')
+                    || 'light');
+            document.documentElement.toggleAttribute('data-satin', localStorage.getItem('silk.style') === 'satin');
+            document.documentElement.toggleAttribute('data-reduced-motion', localStorage.getItem('silk.reducedMotion') === 'true');
+        })();
+    </script>
+    <script>
+        (function() {
+            // Webview detection has to run before first paint: the fullscreen
+            // button is in the markup, so adding this class after the router and
+            // main page have loaded lets it flash on the dashboard (#185).
+            //
+            // A root class, not an inline style on the one button that exists
+            // right now: index.html, profile_selector.html and settings.html each
+            // carry their own #fullscreen-toggle-btn, and the router injects the
+            // sub-page ones later -- CSS on <html> covers every page, present and
+            // future. The host OS owns fullscreen in a webview, so the button is
+            // never useful there. See main.css; help-overlay.css deliberately
+            // overrides this on the main page to keep the slot laid out for the
+            // help button. app.js reads this class; it is the single source of truth.
+            var ua = navigator.userAgent;
+            var isIOS = /iPhone|iPad|iPod/i.test(ua) || (ua.includes('Mac') && 'ontouchend' in document);
+            var isStandalone = window.navigator.standalone === true;
+            var isAndroidWebView = /Android/.test(ua) && /wv/.test(ua);
+            var isIOSWebView = isIOS && !isStandalone && !/Safari\//.test(ua);
+            var isDecentWebView = ua.includes('Decent');
+            // Canonical signal: the reaprime/Decent host injects window.__DECENT_HOST__
+            // into the tablet webview. It's the most reliable tablet/kiosk indicator
+            // (the UA sniffing misses hosts that don't brand their UA), and it's
+            // absent in a normal desktop browser, so this only ever hides the
+            // fullscreen control on-device. Ceiling: a host that neither brands its
+            // UA nor injects the global is treated as a browser (button is harmless).
+            var isDecentHost = !!window.__DECENT_HOST__;
+            if (isAndroidWebView || isIOSWebView || isDecentWebView || isDecentHost) {
+                document.documentElement.classList.add('is-webview');
+            }
+        })();
+    </script>
+    <link rel="icon" href="src/ui/lucide/audio-waveform.svg" type="image/svg+xml">
+    <link href="src/css/app.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/dark-mode.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/main.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-dashboard.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-controls.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-picker.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-portrait.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-deck.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-instruments.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-library.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-results.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-settings.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-editor.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-appearance.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-satin.css" rel="stylesheet" type="text/css" />
+    <link href="src/css/silk-telemetry.css" rel="stylesheet" type="text/css" />
+    <script src="src/modules/reconnecting-websocket.js" defer></script>
+    <!-- The boot module graph is 82 files but only 4 levels deep, so the big
+         second-level modules are not even requested until app.js has been
+         fetched and parsed. These eight are the largest of them (~583K of the
+         ~935K below the entry points); preloading starts them in the first wave
+         instead of the second, which matters on the tablet's WebView far more
+         than on a desktop against localhost.
+         ponytail: the biggest eight only. The other ~74 average under 5K each,
+         so a line apiece would buy little and rot as imports move. These are
+         core modules that are not going anywhere. -->
+    <link rel="modulepreload" href="src/modules/ui.js">
+    <link rel="modulepreload" href="src/modules/api.js">
+    <link rel="modulepreload" href="src/modules/profileManager.js">
+    <link rel="modulepreload" href="src/modules/chart.js">
+    <link rel="modulepreload" href="src/modules/plugin-surfaces.js">
+    <link rel="modulepreload" href="src/modules/history.js">
+    <link rel="modulepreload" href="src/modules/idb.js">
+    <link rel="modulepreload" href="src/modules/scaling.js">
+    <!-- First module in: installs the localStorage→KV mirror and starts the
+         hydrate fetch before anything reads a preference. -->
+    <script src="src/modules/settingsSync.js" type="module"></script>
+    <script src="src/modules/app.js" type="module"></script>
+</head>
+<body class="bg-[var(--bgmain-color)] min-h-screen">
+    <div id="scaling-container" class=" text-clip">
+        <div id="scaled-content" class="">
+        <div id="main-page">
+
+    <!-- Header -->
+    <header class="bg-[var(--box-color)] border-b border-[var(--border-primary)] w-full h-[165px] relative" role="banner">
+        <div class="silk-identity">
+            <div class="silk-brand">
+                <span>Silk</span>
+                <time id="data-clock" dir="ltr"></time>
+            </div>
+            <div id="dye-strip-toggle" role="tablist" aria-label="DYE2" hidden>
+                <button id="dye-toggle-P" type="button" role="tab" aria-selected="true" aria-controls="profile-fav-nav" title="Favorite Profiles" data-i18n-label="Favorite Profiles">P</button>
+                <button id="dye-toggle-F" type="button" role="tab" aria-selected="false" aria-controls="dye-strip" tabindex="-1" title="Auto favourites" data-i18n-label="Auto favourites">F</button>
+                <button id="dye-toggle-R" type="button" role="tab" aria-selected="false" aria-controls="dye-strip" tabindex="-1" title="Recipes" data-i18n-label="Recipes">R</button>
+            </div>
+        </div>
+        <button type="button" id="silk-orbit-back" hidden aria-label="Go to Dashboard" data-i18n-label="Go to Dashboard">
+            <span></span>
+        </button>
+        <div class="silk-monitor">
+            <button type="button" id="silk-browse" data-i18n-key="Profiles">Profiles</button>
+            <div id="telemetry-row" role="group" aria-label="Machine Telemetry" data-i18n-label="Machine Telemetry">
+                <div class="silk-telemetry-group">
+                    <div id="mix-info-container" class="silk-gauge">
+                        <span class="tele-label-plain" role="img" title="Water" data-i18n-label="Water"></span>
+                        <span class="tele-label-zoomed" role="img" title="Mix" data-i18n-label="Mix"></span>
+                        <span id="data-mix-temp">--</span>
+                    </div>
+                    <div id="puck-info-container" class="silk-gauge silk-extra hidden">
+                        <span class="tele-label-plain" role="img" title="Puck" data-i18n-label="Puck"></span>
+                        <span class="tele-label-zoomed" role="img" title="Group" data-i18n-label="Group"></span>
+                        <span id="data-group-temp">--</span>
+                    </div>
+                    <div id="steam-info-container" class="silk-gauge">
+                        <span role="img" title="Steam" data-i18n-label="Steam"></span>
+                        <span id="data-steam-temp">--</span>
+                    </div>
+                    <div id="milk-info-container" class="silk-gauge silk-extra hidden">
+                        <span role="img" title="Milk" data-i18n-label="Milk"></span>
+                        <span id="data-milk-temp">--</span>
+                    </div>
+                </div>
+                <div class="silk-telemetry-group">
+                    <div id="tank-info-container" class="silk-gauge">
+                        <span role="img" title="Tank" data-i18n-label="Tank"></span>
+                        <span id="data-tank-vol">--</span>
+                    </div>
+                    <div id="cupwarmer-info-container" class="silk-gauge silk-extra hidden" role="button" tabindex="0" aria-pressed="false" aria-label="Toggle Cup Warmer" data-i18n-label="Toggle Cup Warmer" aria-describedby="data-cupwarmer-temp">
+                        <span id="cupwarmer-text" role="img" title="Cup Warmer" data-i18n-label="Cup Warmer"></span>
+                        <span id="data-cupwarmer-temp">--</span>
+                    </div>
+                    <button id="scale-info-container" class="silk-gauge" type="button" style="display: none;">
+                        <span id="weight-text" role="img" title="Weight" data-i18n-label="Weight"></span>
+                        <span id="data-weight">--</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <nav id="profile-fav-nav" class="absolute left-[37.5px] top-[37.5px] flex gap-[15px]" aria-label="Favorite Profiles" data-i18n-label="Favorite Profiles">
+            <button id="fav-profile-btn-0" class="flex justify-center items-center text-balance px-3 leading-tight overflow-hidden [overflow-wrap:anywhere] border-[var(--profile-button-outline-color)] bg-[var(--profile-button-background-color)] text-[var(--profile-button-text-color)] w-[225px] h-[90px] text-[21px] rounded-[15px] border-[1.5px] font-semibold" aria-label="Favorite profile 1"> </button>
+            <button id="fav-profile-btn-1" class="flex justify-center items-center text-balance px-3 leading-tight overflow-hidden [overflow-wrap:anywhere] border-[var(--profile-button-outline-color)] bg-[var(--profile-button-background-color)] text-[var(--profile-button-text-color)] w-[225px] h-[90px] text-[21px] rounded-[15px] border-[1.5px] font-semibold" aria-label="Favorite profile 2"> </button>
+            <button id="fav-profile-btn-2" class="flex justify-center items-center text-balance px-3 leading-tight overflow-hidden [overflow-wrap:anywhere] border-[var(--profile-button-outline-color)] bg-[var(--profile-button-background-color)] text-[var(--profile-button-text-color)] w-[225px] h-[90px] text-[21px] rounded-[15px] border-[1.5px] font-semibold" aria-label="Favorite profile 3"> </button>
+            <button id="fav-profile-btn-3" class="flex justify-center items-center text-balance px-3 leading-tight overflow-hidden [overflow-wrap:anywhere] border-[var(--profile-button-outline-color)] bg-[var(--profile-button-background-color)] text-[var(--profile-button-text-color)] w-[225px] h-[90px] text-[21px] rounded-[15px] border-[1.5px] font-semibold" aria-label="Favorite profile 4"></button>
+            <button id="fav-profile-btn-4" class="flex justify-center items-center text-balance px-3 leading-tight overflow-hidden [overflow-wrap:anywhere] border-[var(--profile-button-outline-color)] bg-[var(--profile-button-background-color)] text-[var(--profile-button-text-color)] w-[225px] h-[90px] text-[21px] rounded-[15px] border-[1.5px] font-semibold" aria-label="Favorite profile 5"></button>
+        </nav>
+        <!-- DYE2 auto-fav / recipe strip (F & R modes). Filled by src/modules/dyeStrip.js;
+             occupies the same slot as the profile nav and is hidden in P mode. -->
+        <nav id="dye-strip" class="absolute left-[80px] top-[37.5px] flex gap-[15px]" aria-label="DYE2 favourites and recipes" style="display:none"></nav>
+        <!-- Right side controls -->
+        <div id="header-right-controls" class="absolute right-[37.5px] top-[57px] flex items-center gap-[22.5px]">
+            <button type="button" id="silk-theme-btn" aria-haspopup="dialog" aria-controls="silk-appearance" aria-expanded="false" title="Theme" aria-label="Theme" data-i18n-label="Theme"></button>
+            <!-- DYE: opens the DYE2 plugin dashboard (Figma 2386:893). Wired in dyeStrip.js. -->
+            <button id="dye-open-btn" class="settings-button flex justify-center items-center min-h-0 w-[135px] h-[53.7px] whitespace-nowrap border-[1.5px] border-solid border-[var(--mimoja-blue-v2)] text-[var(--mimoja-blue-v2)] rounded-[22.5px] text-[21px] font-semibold" aria-label="Open DYE" hidden>DYE</button>
+            <button id="settings-btn" class="settings-button flex justify-center items-center min-h-0 w-[135px] h-[53.7px] whitespace-nowrap border-[1.5px] border-solid border-[var(--mimoja-blue-v2)] text-[var(--mimoja-blue-v2)] rounded-[22.5px] text-[21px] font-semibold" data-i18n-key="Settings" data-fit-text>Settings</button>
+            <button id="sleep-button" class="flex justify-center items-center min-h-0 w-[135px] h-[53.7px] whitespace-nowrap border-[1.5px] border-[var(--mimoja-blue-v2)] text-[var(--mimoja-blue-v2)] rounded-[22.5px] text-[21px] font-semibold" data-i18n-key="Sleep" data-fit-text>Sleep</button>
+            <button id="fullscreen-toggle-btn" title="Toggle fullscreen" class="  w-[50px] h-[50px] flex items-center justify-center  border border-[var(--mimoja-blue-v2)] rounded-[10px]  text-[var(--mimoja-blue-v2)]" aria-label="Toggle Fullscreen" data-i18n-label="Toggle Fullscreen">
+                <svg class="enter-fullscreen-icon w-50 h-50" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                <svg class="exit-fullscreen-icon w-6 h-6 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: none;"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+            </button>
+        </div>
+        <dialog id="silk-appearance" aria-labelledby="silk-appearance-title">
+            <h2 id="silk-appearance-title" data-i18n-key="Theme">Theme</h2>
+            <button type="button" data-style="classic" data-mode="light">Classic Light</button>
+            <button type="button" data-style="classic" data-mode="dark">Classic Dark</button>
+            <button type="button" data-style="satin" data-mode="light">Satin Pearl</button>
+            <button type="button" data-style="satin" data-mode="dark">Satin Graphite</button>
+            <label for="silk-reduced-motion">
+                <span data-i18n-key="Reduced animations">Reduced animations</span>
+                <input type="checkbox" role="switch" id="silk-reduced-motion">
+            </label>
+        </dialog>
+    </header>
+
+    <div class="flex-grow flex">
+        <aside id="shot-settings" aria-label="Shot Settings" data-i18n-label="Shot Settings">
+            <h2 data-i18n-key="Quick Adjustments">Quick Adjustments</h2>
+            <div id="grind-section">
+                <span id="grind-label" class="silk-caption"><span data-fit-text data-i18n-key="Grind">Grind</span></span>
+                <div class="relative">
+                    <span id="grind-value" aria-labelledby="grind-label">-</span>
+                </div>
+            </div>
+            <div id="dose-section">
+                <span id="dose-label" class="silk-caption"><span data-fit-text data-i18n-key="Dose">Dose</span></span>
+                <div class="relative">
+                    <span id="dose-in-value" aria-labelledby="dose-label">-</span>
+                </div>
+            </div>
+            <div id="drink-section">
+                <span id="drink-label" class="silk-caption"><span data-fit-text data-i18n-key="Drink">Drink</span></span>
+                <div class="relative">
+                    <div aria-labelledby="drink-label">
+                        <span id="drink-out-value">-</span>
+                        <span id="drink-ratio-value"></span>
+                    </div>
+                </div>
+            </div>
+            <div id="brew-section">
+                <span id="brew-label" class="silk-caption"><span data-fit-text data-i18n-key="Brew">Brew</span></span>
+                <div class="relative">
+                    <span id="temp-value" aria-labelledby="brew-label">-</span>
+                </div>
+            </div>
+            <div id="steam-section">
+                <span id="steam-label" class="silk-caption">
+                    <span id="steam-mode-time" data-fit-text data-i18n-key="Steam time">Steam time</span>
+                    <span id="steam-mode-milk" data-fit-text data-i18n-key="Milk Temp" hidden>Milk temp</span>
+                </span>
+                <div class="relative">
+                    <div aria-labelledby="steam-label">
+                        <span id="steam-duration-value">-</span>
+                    </div>
+                </div>
+            </div>
+            <div id="steam-flow-section">
+                <span id="steam-flow-label" class="silk-caption"><span data-fit-text data-i18n-key="Steam Flow">Steam flow</span></span>
+                <div class="relative">
+                    <span id="steam-flow-value" aria-labelledby="steam-flow-label">-</span>
+                </div>
+            </div>
+            <div id="steam-auto-presets" class="hidden" aria-label="Calculate steam time by pitcher">
+                <span id="steam-auto-setup" style="font-size:18px;line-height:20px" data-i18n-key="Set up pitchers in Settings > Extensions">Set up pitchers in Settings &gt; Extensions</span>
+                <button type="button" data-auto-pitcher="small" class="justify-center text-[var(--preset-value-color)] text-[21px] font-semibold" style="min-width:72px;height:42px" aria-label="Calculate with small pitcher selection" aria-pressed="false">S</button>
+                <button type="button" data-auto-pitcher="medium" class="justify-center text-[var(--preset-value-color)] text-[21px] font-semibold" style="min-width:72px;height:42px" aria-label="Calculate with medium pitcher selection" aria-pressed="false">M</button>
+                <button type="button" data-auto-pitcher="large" class="justify-center text-[var(--preset-value-color)] text-[21px] font-semibold" style="min-width:72px;height:42px" aria-label="Calculate with large pitcher selection" aria-pressed="false">L</button>
+                <button type="button" data-auto-pitcher="auto" class="justify-center text-[var(--preset-value-color)] text-[21px] font-semibold" style="min-width:72px;height:42px" aria-label="Calculate with auto pitcher selection" aria-pressed="false">Auto</button>
+                <button type="button" id="auto-steam-less"></button>
+                <button type="button" id="auto-steam-more"></button>
+            </div>
+            <div id="hotwater-section">
+                <span id="hotwater-label" class="silk-caption"><span data-fit-text data-i18n-key="Hot Water">Hot water</span></span>
+                <div class="relative">
+                    <div aria-labelledby="hotwater-label">
+                        <span id="hot-water-vol-value">-</span>
+                    </div>
+                </div>
+            </div>
+            <div id="hot-water-temp-section">
+                <span id="hot-water-temp-label" class="silk-caption"><span data-fit-text data-i18n-key="Water temp">Water temp</span></span>
+                <div class="relative">
+                    <span id="hot-water-temp-value" aria-labelledby="hot-water-temp-label">-</span>
+                </div>
+            </div>
+            <div id="flush-section">
+                <span id="flush-label" class="silk-caption"><span data-fit-text data-i18n-key="Flush">Flush</span></span>
+                <div class="relative">
+                    <span id="flush-value" aria-labelledby="flush-label">-</span>
+                </div>
+            </div>
+            <div id="steam-options" hidden>
+                <button type="button" id="steam-enable-milk" data-i18n-key="Milk" hidden>Milk</button>
+                <button type="button" id="steam-mode-auto" data-i18n-key="Auto" aria-pressed="false" hidden>Auto</button>
+            </div>
+        </aside>
+
+        <div id="silk-saved" hidden>
+            <div id="drink-out-presets" aria-label="Drink amount presets">
+                <button id="drink-out-preset-1">18:36</button>
+                <button id="drink-out-preset-2">20:40</button>
+                <button id="drink-out-preset-3">22:44</button>
+                <button id="drink-out-preset-4">20:46</button>
+            </div>
+            <div id="temp-presets" aria-label="Temperature presets">
+                <button id="temp-preset-75">75°c</button>
+                <button id="temp-preset-80">80°c</button>
+                <button id="temp-preset-85">85°c</button>
+                <button id="temp-preset-92">92°c</button>
+            </div>
+            <div id="steam-presets" aria-label="Steam duration presets">
+                <button id="steam-preset-1">15s</button>
+                <button id="steam-preset-2">30s</button>
+                <button id="steam-preset-3">45s</button>
+                <button id="steam-preset-4">60s</button>
+            </div>
+            <div id="steam-milk-presets" aria-label="Milk stop temperature presets">
+                <button id="steam-milk-preset-1">55°c</button>
+                <button id="steam-milk-preset-2">60°c</button>
+                <button id="steam-milk-preset-3">65°c</button>
+                <button id="steam-milk-preset-4">70°c</button>
+            </div>
+            <div id="steam-flow-presets" aria-label="Steam flow presets">
+                <button id="steam-flow-preset-1">0.5ml/s</button>
+                <button id="steam-flow-preset-2">1.0ml/s</button>
+                <button id="steam-flow-preset-3">1.5ml/s</button>
+                <button id="steam-flow-preset-4">2.0ml/s</button>
+            </div>
+            <div id="flush-presets" aria-label="Flush duration presets">
+                <button id="flush-preset-0">5s</button>
+                <button id="flush-preset-1">10s</button>
+                <button id="flush-preset-2">15s</button>
+                <button id="flush-preset-3">20s</button>
+            </div>
+            <div id="hotwater-presets" aria-label="Hot water presets">
+                <button id="hotwater-temp-preset0">75°c</button>
+                <button id="hotwater-temp-preset1">80°c</button>
+                <button id="hotwater-temp-preset2">85°c</button>
+                <button id="hotwater-temp-preset3">92°c</button>
+            </div>
+        </div>
+
+        <aside id="silk-readings" hidden>
+            <div data-reading="time"><span data-i18n-key="Time">Time</span><strong></strong><small>s</small></div>
+            <div data-reading="pressure"><span data-i18n-key="Pressure">Pressure</span><strong></strong><small>bar</small><i></i></div>
+            <div data-reading="flow"><span data-i18n-key="Flow">Flow</span><strong></strong><small>ml/s</small><i></i></div>
+            <div data-reading="weight"><span data-i18n-key="Weight">Weight</span><strong></strong><small>g</small><i></i></div>
+            <div data-reading="weightFlow"><span data-i18n-key="Weight flow">Weight flow</span><strong></strong><small>g/s</small></div>
+        </aside>
+
+        <!-- Main Content: Graph and Status -->
+        <main class="flex flex-col min-h-0 min-w-0 bg-[var(--bgmain-color)] flex-grow" role="main">
+            <!-- Outer flex row: left content column + GHC column (791px = 116 header + 675 chart) -->
+            <div id="main-row" class="flex flex-row">
+                <!-- Left column: header + chart -->
+                <div class="flex flex-col flex-1 min-w-0">
+                    <div class="chart-header-band relative h-[150px]">
+                        <div class="absolute top-[30px] left-[40px] right-[44px]">
+                            <!-- Reserve #machine-status' 556px box (plus a 12px gutter) so the name and
+                                 its buttons can never run under it. That box is anchored right-[44px] in
+                                 the same band, and the band loses 172px when #ghc-controls is shown, so
+                                 the budget has to be measured from the right edge, not assumed. -->
+                            <div class="flex items-center gap-[22px] max-w-[calc(100%_-_568px)]">
+                                <!-- max-w (not w): the h1 shrinks to the name's actual width so the
+                                     buttons sit right next to short names, and only clips to 556px +
+                                     ellipsis for a name that would otherwise run long. min-w-0 + truncate
+                                     let it give way first when the GHC column narrows the band.
+                                     textContent is unaffected, so the title-matching lookups in
+                                     profileManager/profile_selector still see the full name. -->
+                                <h1 id="profile-name" class="max-w-[556px] min-w-0 shrink truncate py-[6px] -my-[6px] justify-start text-[var(--mimoja-blue-v2)] text-nowrap text-[30px] font-bold font-['Inter'] leading-8 tracking-wide no-select" aria-live="polite">
+                                    Current Profile
+                                </h1>
+                                <button id="profile-edit-btn" class="shrink-0 header-icon-btn" title="Edit Profile" aria-label="Edit Profile" data-i18n-label="Edit Profile">
+                                    <img src="src/ui/icons/icon_profile_edit.svg" alt="" class="w-[25px] h-[25px]" aria-hidden="true">
+                                </button>
+                                <button id="silk-focus-btn" type="button" class="shrink-0 header-icon-btn" hidden aria-pressed="false" aria-label="Shot extraction graph" data-i18n-label="Shot extraction graph"></button>
+                                <button id="silk-orbit-open" type="button" class="shrink-0 header-icon-btn" hidden aria-controls="silk-orbit" aria-label="Orbit"></button>
+                            </div>
+                            <div id="zoom-dialin" aria-label="Quick adjustments" data-i18n-label="Quick Adjustments"></div>
+                        </div>
+                        <div id="machine-status" class="w-[556px] absolute top-[22px] py-[10px] right-[44px] text-right justify-center text-nowrap text-[30px] font-semibold font-['Inter'] leading-8 tracking-wide" data-i18n-key="Connecting" aria-live="assertive">
+                            Connecting
+                        </div>
+                    </div>
+
+                    <!-- Shot chart (tap to open full-screen expanded charts) -->
+                    <div id="chart-wrap" class="relative w-full">
+                        <div id="plotly-chart" class="w-full h-[650px] border border-l-0 border-r-0 border-[var(--border-color)] cursor-pointer" role="img" aria-label="Shot extraction graph" data-i18n-label="Shot extraction graph"></div>
+                        <!-- Full-screen chart (TCL "zoomed" page): shown instead of #plotly-chart while #main-page has .chart-zoomed; tap it to leave -->
+                        <div id="expanded-chart" class="w-full h-full border border-l-0 border-r-0 border-[var(--border-color)] cursor-pointer" style="display:none" role="img" aria-label="Full-screen shot extraction graph" data-i18n-label="Full-screen shot extraction graph"></div>
+                    </div>
+                </div>
+
+                <section id="silk-orbit" hidden aria-labelledby="silk-orbit-title">
+                    <dl class="orbit-side orbit-left">
+                        <dt></dt>
+                        <dd dir="ltr"><bdi></bdi><small></small></dd>
+                    </dl>
+                    <div class="orbit-dial">
+                        <dl class="orbit-main">
+                            <dt id="silk-orbit-title"></dt>
+                            <dd dir="ltr"><bdi></bdi><small></small></dd>
+                        </dl>
+                        <p class="orbit-goal"></p>
+                    </div>
+                    <dl class="orbit-side orbit-right">
+                        <dt></dt>
+                        <dd dir="ltr"><bdi></bdi><small></small></dd>
+                    </dl>
+                </section>
+
+                <!-- GHC column: h = 116 (header) + 675 (chart) = 791px -->
+                <aside id="ghc-controls" class="bg-[var(--box-color)] border-l border-b border-[var(--border-primary)] w-[172px] shrink-0 h-[790px] flex flex-col items-center justify-around py-[20px]" style="display:none" aria-label="Machine Controls" data-i18n-label="Machine Controls">
+                    <button id="ghc-coffee-btn" type="button" aria-label="Start Coffee" data-i18n-label="Start Coffee">
+                        <i aria-hidden="true"></i>
+                        <span data-fit-text data-i18n-key="Coffee">Coffee</span>
+                    </button>
+                    <button id="ghc-water-btn" type="button" aria-label="Dispense Hot Water" data-i18n-label="Dispense Hot Water">
+                        <i aria-hidden="true"></i>
+                        <span data-fit-text data-i18n-key="Water">Water</span>
+                    </button>
+                    <button id="ghc-steam-btn" type="button" aria-label="Start Steam" data-i18n-label="Start Steam">
+                        <i aria-hidden="true"></i>
+                        <span data-fit-text data-i18n-key="Steam">Steam</span>
+                    </button>
+                    <button id="ghc-flush-btn" type="button" aria-label="Flush" data-i18n-label="Flush">
+                        <i aria-hidden="true"></i>
+                        <span data-fit-text data-i18n-key="Flush">Flush</span>
+                    </button>
+                    <button id="ghc-stop-btn" type="button" hidden aria-label="Stop Machine" data-i18n-label="Stop Machine">
+                        <i aria-hidden="true"></i>
+                        <span data-fit-text data-i18n-key="Stop">Stop</span>
+                    </button>
+                </aside>
+            </div>
+
+            <section id="silk-stages" hidden aria-label="Steps" data-i18n-label="Steps">
+                <ol></ol>
+                <div class="silk-stage-details"></div>
+            </section>
+            <section id="shot-history-panel" aria-label="Shot History" data-i18n-label="Shot History">
+                <div class="silk-history-nav">
+                    <span id="shot-history-label" data-i18n-key="SHOT HISTORY">SHOT HISTORY</span>
+                    <button id="history-prev-btn" aria-label="Previous Shot" data-i18n-label="Previous Shot" title="Previous Shot"></button>
+                    <button id="history-next-btn" aria-label="Next Shot" data-i18n-label="Next Shot" title="Next Shot"></button>
+                </div>
+                <div id="shot-history-info" aria-live="polite">
+                    <time id="history-date"></time>
+                    <h2 id="history-profile-name"></h2>
+                    <p><span id="history-dose-in"></span><span id="history-grind-size"></span></p>
+                </div>
+            </section>
+            <section id="shot-data-panel" aria-label="Detailed Shot Data" data-i18n-label="Detailed Shot Data">
+                <div class="silk-phases" role="group" aria-label="Shot phases" data-i18n-label="Shot phases">
+                    <button data-phase="total" aria-controls="silk-total" aria-pressed="true" data-i18n-key="Summary">Summary</button>
+                    <button data-phase="pi" aria-controls="silk-pi" aria-pressed="false" data-i18n-key="Preinfusion">Preinfusion</button>
+                    <button data-phase="ex" aria-controls="silk-ex" aria-pressed="false" data-i18n-key="Extraction">Extraction</button>
+                </div>
+                <dl id="silk-total">
+                    <div data-metric="time">
+                        <dt data-i18n-key="Time">Time</dt>
+                        <dd><span id="shot-data-total-time">-</span><small>s</small></dd>
+                    </div>
+                    <div data-metric="weight">
+                        <dt data-i18n-key="Weight">Weight</dt>
+                        <dd><span id="shot-data-total-weight">-</span><small>g</small></dd>
+                    </div>
+                    <div data-metric="volume">
+                        <dt data-i18n-key="Volume">Volume</dt>
+                        <dd><span id="shot-data-total-volume">-</span><small>ml</small></dd>
+                    </div>
+                    <div data-metric="ratio">
+                        <dt data-i18n-key="Ratio">Ratio</dt>
+                        <dd><span id="shot-data-total-ratio">-</span></dd>
+                    </div>
+                </dl>
+                <dl id="silk-pi" hidden>
+                    <div data-metric="time">
+                        <dt data-i18n-key="Time">Time</dt>
+                        <dd><span id="shot-data-pi-time">-</span><small>s</small></dd>
+                    </div>
+                    <div data-metric="weight">
+                        <dt data-i18n-key="Weight">Weight</dt>
+                        <dd><span id="shot-data-pi-weight">-</span><small>g</small></dd>
+                    </div>
+                    <div data-metric="volume">
+                        <dt data-i18n-key="Volume">Volume</dt>
+                        <dd><span id="shot-data-pi-volume">-</span><small>ml</small></dd>
+                    </div>
+                    <div data-metric="temp">
+                        <dt data-i18n-key="Temp">Temp</dt>
+                        <dd><span id="shot-data-pi-temp">-</span><small data-phase-temperature></small></dd>
+                    </div>
+                    <div data-metric="flow">
+                        <dt data-i18n-key="Flow">Flow</dt>
+                        <dd><span id="shot-data-pi-flow">-</span><small>ml/s</small></dd>
+                    </div>
+                    <div data-metric="pressure">
+                        <dt data-i18n-key="Pressure">Pressure</dt>
+                        <dd><span id="shot-data-pi-pressure">-</span><small>bar</small></dd>
+                    </div>
+                </dl>
+                <dl id="silk-ex" hidden>
+                    <div data-metric="time">
+                        <dt data-i18n-key="Time">Time</dt>
+                        <dd><span id="shot-data-ex-time">-</span><small>s</small></dd>
+                    </div>
+                    <div data-metric="weight">
+                        <dt data-i18n-key="Weight">Weight</dt>
+                        <dd><span id="shot-data-ex-weight">-</span><small>g</small></dd>
+                    </div>
+                    <div data-metric="volume">
+                        <dt data-i18n-key="Volume">Volume</dt>
+                        <dd><span id="shot-data-ex-volume">-</span><small>ml</small></dd>
+                    </div>
+                    <div data-metric="temp">
+                        <dt data-i18n-key="Temp">Temp</dt>
+                        <dd><span id="shot-data-ex-temp">-</span><small data-phase-temperature></small></dd>
+                    </div>
+                    <div data-metric="flow">
+                        <dt data-i18n-key="Flow">Flow</dt>
+                        <dd><span id="shot-data-ex-flow">-</span><small>ml/s</small></dd>
+                    </div>
+                    <div data-metric="pressure">
+                        <dt data-i18n-key="Pressure">Pressure</dt>
+                        <dd><span id="shot-data-ex-pressure">-</span><small>bar</small></dd>
+                    </div>
+                </dl>
+            </section>
+        </main>
+    </div>
+        </div><!-- #main-page -->
+        <div id="subpage-host" style="display:none;"></div>
+
+        </div>
+    </div>
+
+    <dialog id="profile_modal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg" data-i18n-key="Choose a Profile">Choose a Profile</h3>
+            <div id="profile-list-container" class="py-3 grid grid-cols-1 gap-1.5">
+                <!-- Profile list will be inserted here by JavaScript -->
+            </div>
+            <div class="modal-action">
+                <button id="upload-profile-btn" class="btn" data-i18n-key="Upload a Profile">Upload a Profile</button>
+                <input type="file" id="profile-upload-input" class="hidden">
+                <form method="dialog">
+                    <button class="btn" data-i18n-key="Close">Close</button>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    
+
+    <!-- Fullscreen Prompt Toast -->
+    <div id="fullscreen-toast-container" class="toast toast-center toast-middle" style="z-index: 10000; display: none;">
+        <div class="alert bg-base-100/60 backdrop-blur-md text-[var(--text-primary)] shadow-lg">
+            <div class="flex flex-col items-center gap-y-1.5 text-center">
+                <h3 class="font-bold" data-i18n-key="Fullscreen Recommended">Fullscreen Recommended</h3>
+                <div class="text-[9px]" data-i18n-key="For the best experience, please use fullscreen mode.">For the best experience, please use fullscreen mode.</div>
+                <div class="flex gap-2 self-center pt-1.5">
+                    <button id="toast-fullscreen-btn" class="btn btn-primary btn-sm text-white" data-i18n-key="Enter Fullscreen">Enter Fullscreen</button>
+                    <button id="toast-close-btn" class="btn btn-ghost btn-sm" data-i18n-key="Later">Later</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="app-toast" class="toast toast-buttom toast-center" style="z-index: 10001; display: none;">
+        <div class="alert alert-info">
+            <span id="app-toast-message" class="text-[22px] font-['Inter']"></span>
+        </div>
+    </div>
+
+    <!-- Phase B: DYE2 P/F/R strip toggle + auto-fav/recipe strip. Defaults to P
+         (existing profile favourites) so the header is unchanged until opted into. -->
+    <script type="module">
+        import { initDyeStrip } from './src/modules/dyeStrip.js';
+        const start = () => initDyeStrip().catch(e => console.warn('dyeStrip init failed', e));
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+    </script>
+</body>
+</html>

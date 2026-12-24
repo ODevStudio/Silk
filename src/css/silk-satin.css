@@ -1,0 +1,210 @@
+:root[data-satin] {
+    --silk-ground: #f7fafc;
+    --silk-panel: #e6eff4;
+    --silk-ink: #132735;
+    --silk-muted: #40545f;
+    --silk-key: #00765e;
+    --silk-action: #166f74;
+    --silk-edge: #173a4a24;
+    --silk-glint: #ffffffef;
+    --silk-tint: #0e435c0f;
+    --satin-back: linear-gradient(133deg, #c3dbe6, #e1edf2 58%, #cadce4);
+    --satin-fold: #f4fdff85;
+    --satin-surface: linear-gradient(150deg, #f8fcffcc, #f2f7fbef);
+    --satin-rim: #ffffffa6;
+    --satin-shadow: 0 7px 20px #27495d1a, inset 0 1px 2px var(--silk-glint), inset 0 0 0 1px var(--satin-rim);
+    --satin-tool: linear-gradient(158deg, #fff, #e4edf1);
+    --satin-face: linear-gradient(152deg, #d5f3f5, #bfdae5);
+    --satin-selection: #3ca8b1;
+    --silk-profile-rim: #168a8e;
+    --silk-profile-face: linear-gradient(150deg, #ddfcf9, #a4dedd 70%, #b8dfed);
+    --satin-card: #ecf4f8;
+    --silk-rise: 0 5px 12px #16394e1f, inset 0 1.5px var(--silk-glint);
+}
+
+:root[data-satin][data-theme=dark] {
+    --silk-ground: #111d24;
+    --silk-panel: #1c2b33;
+    --silk-ink: #edf0f2;
+    --silk-muted: #c1cdd2;
+    --silk-key: #62dfb0;
+    --silk-action: #196c68;
+    --silk-edge: #deeff629;
+    --silk-glint: #e5f7ff38;
+    --silk-tint: #d3eff510;
+    --satin-back: linear-gradient(132deg, #223e49, #142831 44%, #0a161c);
+    --satin-fold: #b8e3fc30;
+    --satin-surface: linear-gradient(150deg, #ffffff0f, #a4c4d302 32%), linear-gradient(125deg, #20313bd9, #101c24e0);
+    --satin-rim: #d6edf426;
+    --satin-shadow: 0 8px 18px #020a1029, inset 0 1px 1.5px var(--silk-glint), inset 0 0 0 1.5px var(--satin-rim), inset 0 -8px 15px #bde8fc08;
+    --satin-tool: linear-gradient(158deg, #3c4952, #202b34 85%);
+    --satin-face: linear-gradient(155deg, #506467, #2a393e 74%, #445b5f);
+    --satin-selection: #c8deddad;
+    --silk-profile-rim: #7de1d6;
+    --silk-profile-face: linear-gradient(150deg, #376f75, #1d4955 70%, #306071);
+    --satin-card: #253740;
+    --silk-rise: 0 6px 12px #0310163b, inset 0 1.5px var(--silk-glint);
+}
+
+[data-satin] #main-page { background: var(--satin-back); }
+[data-satin] #main-page main { background: transparent; }
+[data-satin] #main-page > header { background: transparent; border-color: transparent; }
+[data-satin] #main-page > header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(28deg, transparent 42%, var(--satin-fold) 51%, transparent 53%) left top / 30% 100% no-repeat,
+        linear-gradient(135deg, transparent 58%, var(--satin-fold) 72%, transparent 87%) right top / 20% 100% no-repeat;
+    mask-image: linear-gradient(#000 5%, #0008 58%, transparent);
+}
+
+[data-satin] #main-page #header-right-controls::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -8px -10px;
+    background: var(--satin-surface);
+    border-radius: 48px;
+    box-shadow: var(--satin-shadow);
+}
+[data-satin] #main-page #header-right-controls button:not([aria-expanded=true],[data-plugin-surface],#dye-open-btn) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+[data-satin] #main-page .silk-brand time,
+[data-satin] #silk-browse,
+[data-satin] #main-page #machine-status.status-msg-green { color: var(--silk-ink); }
+[data-satin] #main-page #machine-status.status-msg-green {
+    background: var(--silk-tint);
+    box-shadow: inset 0 0 0 1px var(--silk-edge);
+}
+[data-satin] #machine-status.status-msg-green::before { background: var(--silk-key); }
+
+[data-satin] #main-page #profile-fav-nav > [data-side]:not([hidden]) {
+    background: var(--satin-card);
+    border-color: var(--satin-rim);
+    box-shadow: var(--satin-shadow);
+}
+[data-satin] #main-page #profile-fav-nav > :is([aria-pressed=true],[aria-current=true]):not([hidden]) {
+    border-color: var(--silk-profile-rim);
+    box-shadow: 0 6px 18px #01171c22, 0 0 18px var(--silk-profile-light);
+}
+[data-satin] #profile-fav-nav [data-side] > .silk-face {
+    background: var(--silk-profile-face);
+    box-shadow: inset 0 2px 2px var(--silk-glint);
+    border-radius: inherit;
+}
+[data-satin] .silk-targets small { color: currentColor; }
+[data-satin] .silk-targets b::before { opacity: 1; }
+
+[data-satin] #main-page :is(#shot-settings,#ghc-controls,#main-row > div:first-child),
+[data-satin] #main-page:not(.silk-focus) #silk-readings {
+    background: var(--satin-surface);
+    border: 0;
+    box-shadow: var(--satin-shadow);
+    border-radius: 42px;
+}
+[data-satin] #shot-settings .silk-caption,
+[data-satin] #shot-data-panel dt { font-weight: 400; }
+[data-satin] #shot-settings .silk-caption > span { width: 100%; }
+[data-satin] #shot-settings .silk-caption > span::after { display: none; }
+[data-satin] #silk-total dd small { color: var(--silk-ink); }
+[data-satin] #shot-history-panel { border-right: 1px solid var(--silk-edge); }
+[data-satin] #shot-data-panel .silk-phases {
+    background: var(--silk-tint);
+    box-shadow: inset 0 1px 1px var(--silk-glint), inset 0 0 0 1px var(--silk-edge);
+}
+[data-satin] .silk-phases::before {
+    background: var(--satin-face);
+    box-shadow: inset 0 0 0 1px var(--satin-selection), var(--silk-rise);
+}
+[data-satin] .silk-phases button { color: var(--silk-ink); font-weight: 400; }
+[data-satin] .silk-phases button[aria-pressed=true] { color: var(--silk-ink); font-weight: 600; }
+
+[data-satin] #main-page button.header-icon-btn,
+[data-satin] .silk-history-nav button,
+[data-satin] #ghc-controls button:not(#ghc-stop-btn) i {
+    background: var(--satin-tool);
+    box-shadow: var(--silk-rise), inset 0 0 0 1px var(--silk-edge);
+    border: none;
+}
+[data-satin] #ghc-controls button i::before {
+    height: 50%;
+    width: 50%;
+}
+[data-satin] #ghc-controls button span { font-weight: 550; }
+
+@media (orientation: landscape) {
+    [data-satin] #main-page { --deck-top: 14px; --deck-height: 148px; }
+    [data-satin] #main-page:not(.chart-zoomed) .silk-card-title { height: 62px; }
+    [data-satin] #main-page:not(.chart-zoomed) .silk-targets { bottom: 10px; }
+    [data-satin] #main-page:not(.chart-zoomed) #profile-fav-nav > [data-side]:not([hidden]) {
+        border-radius: 36px;
+    }
+    [data-satin] #main-page #main-row { margin: 0 16px 16px 0; }
+    [data-satin] #main-page:is(.chart-zoomed,.silk-focus) #main-row { margin-left: 16px; }
+    [data-satin] #main-page #shot-settings,
+    [data-satin] #main-page:not(.silk-focus) #silk-readings {
+        width: 448px;
+        margin: 0 16px 22px;
+    }
+    [data-satin] #main-page #shot-settings { padding: 18px 22px 20px; }
+    [data-satin] #shot-settings > h2 { font-size: 30px; }
+    [data-satin] #shot-settings [id$="-section"] { gap: 8px; }
+    [data-satin] #shot-settings :is(#drink-section,#brew-section) { padding-bottom: 12px; }
+    [data-satin] #main-page:not(.chart-zoomed) #profile-name { font-size: 44px; }
+    [data-satin] #main-page #shot-settings [id$="-value"]:not(#drink-ratio-value) { font-size: 47px; }
+    [data-satin] #main-page #ghc-controls {
+        width: 140px;
+        margin-left: 16px;
+        padding: 8px;
+        gap: 0;
+    }
+    [data-satin] #ghc-controls button { flex: 1; gap: 6px; }
+    [data-satin] #ghc-controls button i {
+        height: min(94px, 63%);
+        width: auto;
+        aspect-ratio: 1;
+    }
+    [data-satin] #main-page:not(.chart-zoomed) main::before {
+        content: "";
+        position: absolute;
+        inset: auto 16px 22px 480px;
+        height: 220px;
+        background: var(--satin-surface);
+        box-shadow: var(--satin-shadow);
+        border-radius: 42px;
+    }
+    [data-satin] #main-page.silk-focus:not(.chart-zoomed) main::before { left: 16px; }
+    [data-satin] #main-page :is(#shot-data-panel,#shot-history-panel),
+    [data-satin] #main-page.silk-focus:not(.chart-zoomed) #silk-stages:not([hidden]) {
+        background: transparent;
+        border-top: 0;
+        bottom: 22px;
+        height: 220px;
+        padding-block: 13px;
+    }
+    [data-satin] #main-page #shot-data-panel { right: 16px; padding-right: 30px; }
+    [data-satin] #main-page.silk-focus:not(.chart-zoomed) #silk-stages:not([hidden]) {
+        left: 16px;
+        width: 914px;
+        gap: 9px;
+    }
+}
+
+@media (orientation: portrait) {
+    [data-satin] #main-page { padding-inline: 22px; gap: 22px; }
+    [data-satin] #main-page > header::before { display: none; }
+    [data-satin] #main-page:not(.chart-zoomed) #main-row { overflow: visible; gap: 12px; }
+    [data-satin] #main-page:not(.chart-zoomed) #ghc-controls { border: 0; }
+    [data-satin] #main-page:not(.chart-zoomed) :is(#shot-history-panel,#shot-data-panel),
+    [data-satin] #main-page.silk-focus:not(.chart-zoomed) #silk-stages:not([hidden]) {
+        background: var(--satin-surface);
+        border: 0;
+        border-radius: 34px;
+        box-shadow: var(--satin-shadow);
+    }
+    [data-satin] #main-page:not(.chart-zoomed) #shot-data-panel { margin-bottom: 12px; }
+}

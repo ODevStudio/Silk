@@ -1,0 +1,228 @@
+:root {
+    --silk-profile-rim: color-mix(in srgb, var(--silk-key) 76%, var(--silk-ground));
+    --silk-profile-light: color-mix(in srgb, var(--silk-key) 16%, transparent);
+}
+
+#main-page {
+    --deck-top: 20px;
+    --deck-height: 158px;
+}
+
+#main-page > header {
+    --deck-width: 1160px;
+    --silk-tools-y: calc((var(--deck-top) + var(--deck-height)) / 2);
+    height: auto;
+    padding-top: calc(var(--deck-top) + var(--deck-height));
+}
+
+#main-page #profile-fav-nav {
+    display: block;
+    position: absolute;
+    top: var(--deck-top);
+    height: var(--deck-height);
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+    width: var(--deck-width);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    isolation: isolate;
+    cursor: grab;
+}
+
+#main-page #profile-fav-nav:not([data-count]) { visibility: hidden; }
+
+#main-page #profile-fav-nav > :not([hidden]) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    height: 100%;
+    width: 35.5%;
+    padding: 8px 32px 0;
+    color: var(--silk-ink);
+    border-radius: 30px;
+    border: 1.5px solid var(--silk-edge);
+    text-align: left;
+    background: var(--silk-panel);
+    box-shadow: var(--silk-rise);
+    font-size: 30px;
+    line-height: 1.04;
+    font-weight: 600;
+    touch-action: pan-y;
+}
+
+#profile-fav-nav button[hidden] { display: none; }
+#profile-fav-nav[aria-busy=true] button { cursor: progress; }
+#profile-fav-nav > * * { pointer-events: none; }
+#main-page #profile-fav-nav button:enabled:active { scale: 1; }
+#profile-fav-nav:active, #profile-fav-nav:active button { cursor: grabbing; }
+
+#profile-fav-nav [data-side] > .silk-face {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(136deg,
+        color-mix(in srgb, var(--silk-key) 38%, transparent),
+        var(--silk-profile-light) 57%,
+        color-mix(in srgb, var(--silk-flow) 30%, transparent));
+    opacity: 0;
+}
+
+.silk-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 65px;
+    width: 100%;
+    min-width: 0;
+}
+
+.silk-card-title > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    width: fit-content;
+    max-width: 84%;
+}
+
+#main-page #profile-fav-nav :is([aria-pressed=true],[aria-current=true]):not([hidden]) {
+    box-shadow: 0 7px 24px var(--silk-profile-light), inset 0 2px var(--silk-glint);
+    border-color: var(--silk-profile-rim);
+}
+
+#profile-fav-nav .silk-targets {
+    position: absolute;
+    inset: auto 32px 13px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+    direction: ltr;
+    font-size: 29px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    align-items: flex-end;
+    transform-origin: bottom left;
+}
+
+.silk-targets b {
+    display: block;
+    font-weight: var(--silk-number-weight);
+    white-space: pre;
+}
+
+.silk-targets small {
+    font-size: .67em;
+    font-weight: inherit;
+    color: color-mix(in srgb, currentColor 76%, transparent);
+}
+
+.silk-targets [data-target=pressure] { --symbol: url(../ui/lucide/gauge.svg); }
+.silk-targets [data-target=flow] { --symbol: url(../ui/lucide/waves.svg); }
+.silk-targets [data-target=temp] { --symbol: url(../ui/lucide/thermometer.svg); }
+
+.silk-targets b::before {
+    content: "";
+    display: block;
+    width: .9em;
+    height: .9em;
+    margin: 0 auto 4px;
+    background: currentColor;
+    opacity: .76;
+    -webkit-mask: var(--symbol) center / contain no-repeat;
+    mask: var(--symbol) center / contain no-repeat;
+}
+
+#profile-fav-nav .silk-wide-values { font-size: 26px; }
+
+#silk-browse::after {
+    content: "";
+    width: 28px;
+    height: 28px;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+#silk-browse {
+    --icon: url(../ui/lucide/chevron-right.svg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    top: 50%;
+    height: 100%;
+    padding: 0 16px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 23px;
+    font-weight: 550;
+    color: var(--silk-key);
+    z-index: 1;
+}
+
+.silk-identity:has(#dye-strip-toggle:not([hidden])) .silk-brand { width: max-content; }
+#dye-strip-toggle:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: 50px;
+    padding: 3px;
+    border-radius: 30px;
+    background: var(--silk-tint);
+    box-shadow: inset 0 0 0 1.5px var(--silk-edge);
+}
+#dye-strip-toggle button {
+    border-radius: inherit;
+    font: 550 23px/1 Inter, sans-serif;
+    color: var(--silk-muted);
+}
+#dye-strip-toggle button[aria-selected=true] {
+    background: var(--satin-face, var(--silk-panel));
+    color: var(--silk-ink);
+    box-shadow: var(--silk-rise), inset 0 0 0 1.5px var(--satin-selection, var(--silk-edge));
+}
+#main-page #header-right-controls { max-width: 328px; flex-wrap: wrap; justify-content: flex-end; }
+
+@media (hover: hover) {
+    #main-page #profile-fav-nav button:not([hidden]):hover {
+        border-color: var(--silk-key);
+        box-shadow: 0 7px 25px #0e715220;
+    }
+    #dye-strip-toggle button:hover { color: var(--silk-key); }
+    #silk-browse:hover { text-decoration: underline; }
+}
+
+@media (orientation: portrait) {
+    #main-page > header {
+        --silk-tools-y: 55px;
+        --deck-top: 110px;
+        --deck-width: 760px;
+        --deck-height: 136px;
+    }
+    #main-page > header:where(:has(#dye-strip-toggle:not([hidden]))) {
+        --silk-tools-y: 82px;
+        --deck-top: 164px;
+    }
+    #dye-strip-toggle:not([hidden]) { height: 60px; }
+    #main-page #header-right-controls { max-width: 475px; }
+    #main-page #profile-fav-nav > [data-side]:not([hidden]) {
+        font-size: 26px;
+        padding: 7px 21px 0;
+        border-radius: 24px;
+    }
+    .silk-card-title { height: 56px; }
+    #profile-fav-nav .silk-targets {
+        inset: auto 21px 13px;
+        font-size: 22px;
+    }
+    #profile-fav-nav .silk-wide-values { font-size: 18px; }
+    #silk-browse { font-size: 24px; gap: 3px; padding-inline: 5px; }
+}

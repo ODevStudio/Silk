@@ -1,0 +1,252 @@
+#main-page[data-orbit] {
+    --orbit-color: var(--silk-key);
+}
+#main-page[data-orbit=hotWater] { --orbit-color: var(--silk-flow); }
+#main-page[data-orbit=flush] { --orbit-color: #007987; }
+:root[data-theme=dark] #main-page[data-orbit=flush] { --orbit-color: #75e4ed; }
+
+#main-page[data-orbit] > header {
+    --silk-tools-y: 68px;
+    height: 136px;
+    padding: 0;
+}
+#main-page[data-orbit] :is(#profile-fav-nav,#dye-strip,#dye-strip-toggle,#silk-browse,#shot-settings,
+    #shot-history-panel,#shot-data-panel,#main-row > div:first-child),
+#main-page[data-orbit] .silk-telemetry-group:first-child,
+#main-page[data-orbit] .silk-gauge:not(#tank-info-container),
+#main-page[data-orbit] main::before {
+    display: none !important;
+}
+#main-page[data-orbit] .silk-monitor {
+    position: absolute;
+    right: 410px;
+    top: var(--silk-tools-y);
+    transform: translateY(-50%);
+}
+#main-page[data-orbit] #telemetry-row { display: flex; margin: 0; color: var(--silk-muted); }
+#main-page[data-orbit] .silk-telemetry-group { translate: none !important; transform: none !important; }
+#main-page[data-orbit] main { padding-bottom: 0; }
+[data-satin] #main-page[data-orbit] #main-row { margin-left: 16px; }
+#main-page[data-orbit] #ghc-controls button:not([hidden]) { display: flex; }
+body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 76vw; }
+
+#main-page #silk-orbit-open { --glyph: url(../ui/lucide/gauge.svg); color: var(--silk-key); }
+#silk-orbit-back:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    position: absolute;
+    top: var(--silk-tools-y);
+    left: 50%;
+    translate: -50% -50%;
+    height: 76px;
+    padding-inline: 30px;
+    border-radius: 48px;
+    background: var(--silk-tint);
+    border: 1.5px solid var(--silk-edge);
+    color: var(--silk-ink);
+    font-size: 32px;
+    font-weight: 550;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+#silk-orbit-back span { max-width: 500px; }
+#silk-orbit-back::before {
+    content: "";
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--orbit-color);
+}
+#silk-orbit-back::after {
+    content: "";
+    width: 34px;
+    height: 34px;
+    background: var(--silk-muted);
+    mask: url(../ui/lucide/panels-top-left.svg) center/contain no-repeat;
+}
+
+#silk-orbit:not([hidden]) {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    container: orbit / size;
+    color: var(--silk-ink);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.2;
+    background: var(--satin-surface, var(--silk-ground));
+}
+[data-satin] #silk-orbit {
+    border-radius: 42px;
+    box-shadow: var(--satin-shadow);
+}
+#silk-orbit :is(.orbit-side,.orbit-dial,.orbit-main,.orbit-goal) {
+    position: absolute;
+    translate: -50% -50%;
+    top: 50%;
+    left: 50%;
+}
+#silk-orbit .orbit-dial {
+    --diameter: min(55cqw, 91cqh);
+    width: var(--diameter);
+    height: var(--diameter);
+}
+.orbit-dial svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--orbit-color);
+}
+#silk-orbit .orbit-main { width: 70%; top: 49%; }
+#silk-orbit dt {
+    color: var(--silk-muted);
+    font-size: 32px;
+    font-weight: 400;
+}
+#silk-orbit dd {
+    font-weight: var(--silk-large-number-weight);
+    line-height: 1.24;
+    margin-top: 12px;
+    font-size: 62px;
+}
+#silk-orbit dd small {
+    color: var(--silk-muted);
+    margin-left: .18em;
+    font-size: .5em;
+    font-weight: var(--silk-number-weight);
+}
+#silk-orbit dd .orbit-estimate {
+    display: inline-block;
+    color: var(--silk-muted);
+    font-size: .59em;
+    vertical-align: .2em;
+    margin-right: .1em;
+}
+#silk-orbit dd .orbit-estimate:empty { display: none; }
+#silk-orbit .orbit-main dt { font-size: calc(var(--diameter) * .047); }
+#silk-orbit .orbit-main dd { font-size: calc(var(--diameter) * .18); }
+#silk-orbit[data-metric=ml] .orbit-main dd { font-size: calc(var(--diameter) * .151); }
+#silk-orbit .orbit-goal {
+    top: 94%;
+    width: 48%;
+    font-size: calc(var(--diameter) * .042);
+    color: var(--orbit-color);
+    font-weight: 520;
+}
+#silk-orbit .orbit-side { width: 20%; }
+#silk-orbit .orbit-left { left: 12%; --orbit-icon: url(../ui/lucide/thermometer.svg); }
+#silk-orbit .orbit-right { left: 88%; --orbit-icon: url(../ui/lucide/wind.svg); }
+#silk-orbit[data-metric=temp] .orbit-left { --orbit-icon: url(../ui/lucide/clock-3.svg); }
+[data-orbit=hotWater] #silk-orbit .orbit-right { --orbit-icon: url(../ui/lucide/waves.svg); }
+[data-orbit=flush] #silk-orbit .orbit-right { --orbit-icon: url(../ui/lucide/droplet.svg); }
+.orbit-side::before {
+    content: "";
+    display: block;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 20px;
+    background: var(--orbit-color);
+    mask: var(--orbit-icon) center/contain no-repeat;
+}
+
+@media (orientation: landscape) {
+    body:has(#main-page[data-orbit] + #subpage-host:empty) #help-overlay-btn:not(.help-btn--webview) {
+        right: max(11vw, 50vw - 62vh);
+        bottom: 3vh;
+    }
+}
+@media (orientation: portrait) {
+    #main-page[data-orbit] { overflow: hidden; gap: 12px; }
+    #main-page[data-orbit] > header { --silk-tools-y: 54px; height: 200px; }
+    #main-page[data-orbit] #header-right-controls { top: var(--silk-tools-y); }
+    #main-page[data-orbit] .silk-monitor { display: none; }
+    #main-page[data-orbit] #silk-orbit-back { top: 151px; height: 74px; }
+    body:has(#main-page[data-orbit] + #subpage-host:empty) :is(#help-overlay-btn:not(.help-btn--webview),#app-toast) {
+        bottom: calc(20vw + 10px);
+    }
+    #main-page[data-orbit] > .flex-grow, #main-page[data-orbit] main { display: flex; }
+    #main-page[data-orbit] #main-row {
+        flex: 1 1 0;
+        flex-direction: column;
+        zoom: 2;
+        margin: 0 0 16px;
+        gap: 12px;
+    }
+    [data-satin] #main-page[data-orbit] #main-row { margin-right: 16px; }
+    #main-page[data-orbit] #ghc-controls {
+        flex-direction: row;
+        width: 100%;
+        border: 0;
+        padding: 16px;
+    }
+    #main-page[data-orbit] #ghc-controls button:not([hidden]) { height: 144px; font-size: 28px; }
+    #silk-orbit .orbit-dial {
+        --diameter: min(92cqw, 68cqh);
+        top: calc(50% - min(15cqh, 158px));
+    }
+    #silk-orbit .orbit-side { top: calc(50% + min(35cqh, 440px)); width: 36%; }
+    #silk-orbit .orbit-left { left: 25%; }
+    #silk-orbit .orbit-right { left: 75%; }
+    #silk-orbit .orbit-side::before { margin-bottom: 12px; }
+    #silk-orbit .orbit-main dd { margin-top: 5px; }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+    #silk-orbit .orbit-side { width: 32%; }
+    #silk-orbit .orbit-left { left: 30%; }
+    #silk-orbit .orbit-right { left: 70%; }
+}
+@container orbit (height < 820px) and (width < 1100px) {
+    #silk-orbit .orbit-side::before { display: none; }
+    #silk-orbit .orbit-side dd { margin-top: 6px; font-size: 55px; }
+}
+
+#silk-orbit svg :is(.orbit-rinse,.orbit-water,.orbit-steam) { display: none; }
+[data-orbit=steam] #silk-orbit svg .orbit-steam,
+[data-orbit=hotWater] #silk-orbit svg .orbit-water,
+[data-orbit=flush] #silk-orbit svg .orbit-rinse { display: inline; }
+.orbit-pool { transform: translateY(var(--orbit-level, 158px)); }
+
+@media (prefers-reduced-motion: no-preference) {
+    #silk-orbit:not([hidden]) .orbit-dial,
+    #silk-orbit-back:not([hidden]) { animation: orbit-enter .35s var(--silk-ease); }
+    .orbit-progress { transition: stroke-dashoffset .15s linear; }
+    .orbit-hand, .orbit-pool { transition: transform .15s linear; }
+    #silk-orbit[data-running] .orbit-steam:not(.orbit-ribbon) path {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: orbit-vapor 1.9s ease-in-out infinite alternate;
+    }
+    #silk-orbit[data-running] .orbit-steam path:nth-child(2) { animation-delay: -.8s; }
+    #silk-orbit[data-running] .orbit-steam path:nth-child(3) { animation-delay: -1.5s; }
+    #silk-orbit[data-running] .orbit-ribbon { animation: orbit-wave 6.4s linear infinite; }
+    #silk-orbit[data-running] .orbit-drop { animation: orbit-bob 1.2s ease-in-out infinite alternate; }
+    #silk-orbit[data-running] .orbit-wave { animation: orbit-swell 3.8s linear infinite; }
+    #silk-orbit[data-running] .orbit-wave:nth-child(2) { animation-duration: 2.6s; animation-direction: reverse; animation-delay: -.7s; }
+    #silk-orbit[data-running] .orbit-wave:nth-child(3) { animation-duration: 4.5s; animation-delay: -2s; }
+    #silk-orbit[data-running] .orbit-bubble { animation: orbit-bubble 3.6s linear infinite; }
+    #silk-orbit[data-running] .orbit-jet { animation: orbit-jet .47s linear infinite; }
+    #silk-orbit[data-running] .orbit-ripple { animation: orbit-ripple 2.24s linear infinite; }
+}
+@keyframes orbit-enter { from { opacity: .4; transform: scale(.93); } }
+@keyframes orbit-vapor {
+    from { transform: skewX(-11deg) translateY(3px); opacity: .72; }
+    to { transform: skewX(11deg) translateY(-3px); opacity: 1; }
+}
+@keyframes orbit-wave { to { transform: translateX(-288px); } }
+@keyframes orbit-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes orbit-swell { from { translate: 60px 0; } to { translate: -60px 0; } }
+@keyframes orbit-bubble {
+    from { transform: translateY(195px); opacity: 0; }
+    70% { opacity: .45; }
+    to { transform: translateY(0); opacity: 0; }
+}
+@keyframes orbit-jet { to { stroke-dashoffset: -12; } }
+@keyframes orbit-ripple {
+    from { transform: scale(.02); opacity: 1; }
+    to { transform: scale(1); opacity: 0; }
+}

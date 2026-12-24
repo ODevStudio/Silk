@@ -1,0 +1,143 @@
+.numpad-modal-overlay {
+    width: min(680px, calc(100% - 24px));
+    max-width: none;
+    max-height: calc(100% - 24px);
+    background-color: var(--silk-panel);
+    color: var(--silk-ink);
+    box-shadow: 0 28px 80px #0004, inset 0 1px var(--silk-glint);
+    padding: 0;
+    border: 1px solid var(--silk-edge);
+    border-radius: 24px;
+    margin: auto;
+    overscroll-behavior: contain;
+    line-height: 1.25;
+    user-select: none;
+    outline: none;
+}
+
+.numpad-modal-overlay::backdrop {
+    background-color: #060c144f;
+    backdrop-filter: blur(12px);
+}
+
+.numpad-modal-overlay button {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    touch-action: manipulation;
+    color: var(--silk-ink);
+    font-weight: 500;
+    background: var(--silk-ground);
+    box-shadow: var(--silk-rise);
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+}
+.numpad-modal-overlay button:hover { color: var(--silk-key); }
+.numpad-modal-overlay button:active { background: var(--button-primary-tint); }
+.numpad-modal-overlay button:focus-visible { outline: 2px solid var(--silk-key); }
+.numpad-modal-header {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);
+    gap: 8px;
+    text-align: center;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--silk-edge);
+}
+.numpad-modal-title {
+    text-transform: lowercase;
+    font-size: 19px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.numpad-modal-title::first-letter { text-transform: uppercase; }
+.numpad-modal-header button {
+    font-size: 16px;
+    background: transparent;
+    border-radius: 26px;
+    box-shadow: none;
+}
+.numpad-modal-header #numpad-confirm {
+    color: white;
+    background: var(--silk-action);
+}
+.numpad-modal-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+}
+.numpad-modal-left { text-align: center; }
+.numpad-modal-input-value {
+    font-size: 48px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.numpad-modal-input-cursor {
+    display: inline-block;
+    height: .85em;
+    width: 2px;
+    margin-left: 2px;
+    vertical-align: middle;
+    background: var(--silk-key);
+}
+.numpad-unit-text {
+    margin-left: 6px;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--silk-muted);
+    overflow-wrap: anywhere;
+}
+.numpad-modal-input-label, .numpad-modal-previous-title {
+    color: var(--silk-muted);
+    font-size: 15px;
+    margin-top: 6px;
+}
+.numpad-modal-previous-title { margin: 20px 0 10px; }
+#numpad-previous-grid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.numpad-previous-row { display: contents; }
+.numpad-modal-previous-btn { font-size: 16px; }
+.numpad-modal-numpad {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+}
+.numpad-modal-numpad button {
+    font-size: 27px;
+    font-weight: 450;
+    height: 66px;
+}
+.numpad-delete::before {
+    content: "";
+    background: currentColor;
+    width: 27px;
+    height: 27px;
+    mask: url(../ui/lucide/delete.svg) center/contain no-repeat;
+}
+@media (max-width: 580px) {
+    .numpad-modal-header {
+        padding: 12px;
+        grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);
+    }
+    .numpad-modal-header button { font-size: 14px; }
+    .numpad-modal-title { font-size: 17px; }
+    .numpad-modal-content { grid-template-columns: minmax(0,1fr); padding: 16px; }
+    #numpad-previous-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .numpad-modal-previous-btn { font-size: 14px; }
+}
+@media (max-height: 470px) {
+    .numpad-modal-content { padding: 12px; }
+    .numpad-modal-numpad button { height: 48px; }
+    .numpad-modal-header { padding-block: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .numpad-modal-overlay[open] { animation: silk-enter .24s var(--silk-ease); }
+    .numpad-modal-overlay button { transition: scale .16s, color .16s, background-color .16s; }
+    .numpad-modal-overlay button:active { scale: .95; }
+}

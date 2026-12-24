@@ -1,0 +1,5 @@
+src/css/*.min.css -text
+*.html text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+src/modules/*.min.js -text

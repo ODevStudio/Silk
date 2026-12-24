@@ -1,0 +1,120 @@
+.silk-monitor {
+    position: relative;
+    min-height: 60px;
+}
+
+#telemetry-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+    align-items: center;
+    min-height: inherit;
+    margin-inline: var(--silk-header-inset);
+    color: var(--silk-ink);
+    font-size: 30px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.silk-telemetry-group {
+    display: flex;
+    width: max-content;
+    gap: 36px;
+    align-items: center;
+    justify-self: start;
+    transform-origin: left center;
+}
+
+.silk-telemetry-group:last-child {
+    justify-self: end;
+    transform-origin: right center;
+}
+
+#telemetry-row [id^="data-"] {
+    font-weight: var(--silk-number-weight);
+    unicode-bidi: isolate;
+    direction: ltr;
+}
+
+.silk-gauge:not(.hidden) { display: flex; }
+.silk-gauge {
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 56px;
+    color: inherit;
+}
+
+#mix-info-container { --meter-icon: url(../ui/lucide/droplet.svg); }
+#puck-info-container { --meter-icon: url(../ui/lucide/thermometer.svg); }
+#steam-info-container { --meter-icon: url(../ui/lucide/wind.svg); }
+#milk-info-container { --meter-icon: url(../ui/lucide/milk.svg); }
+#tank-info-container { --meter-icon: url(../ui/lucide/waves.svg); }
+#cupwarmer-info-container { --meter-icon: url(../ui/lucide/coffee.svg); cursor: pointer; }
+#scale-info-container { --meter-icon: url(../ui/lucide/weight.svg); cursor: pointer; }
+
+.silk-gauge [role=img]:empty {
+    width: 34px;
+    height: 34px;
+    color: var(--silk-muted);
+    background: currentColor;
+    -webkit-mask: var(--meter-icon) center / contain no-repeat;
+    mask: var(--meter-icon) center / contain no-repeat;
+}
+
+#weight-text.text-red-600 { color: var(--silk-temp); }
+#weight-text:not(.text-red-600) + #data-weight { color: var(--silk-ink); }
+#cupwarmer-info-container[aria-pressed=true] [role=img] { color: var(--silk-key); }
+#cupwarmer-text[data-i18n-label="Pre-warming"] { --meter-icon: url(../ui/lucide/clock-3.svg); }
+
+#tank-info-container [role=img] {
+    --fill: calc(var(--tank-fill, 0) * 100%);
+    background: linear-gradient(to top, currentColor var(--fill), color-mix(in srgb, currentColor 50%, transparent) var(--fill));
+}
+#tank-info-container.silk-low [role=img] {
+    background: var(--silk-weight);
+}
+
+@media (orientation: landscape) {
+    #main-page:not(.silk-focus,.chart-zoomed) header:has(#dye-strip-toggle[hidden]) .silk-telemetry-group {
+        translate: 0 -18px;
+    }
+}
+
+@media (orientation: portrait) {
+    .silk-monitor { min-height: 74px; }
+    #telemetry-row {
+        column-gap: 32px;
+        margin-inline: 20px;
+        font-size: 25px;
+    }
+    .silk-telemetry-group { gap: 18px; }
+    .silk-gauge { height: 68px; gap: 5px; }
+    .silk-gauge [role=img]:empty { width: 29px; height: 29px; }
+    #silk-browse { max-width: 174px; line-height: 1.1; overflow-wrap: anywhere; }
+    #silk-browse::after { flex-shrink: 0; }
+
+    .silk-monitor:has(.silk-extra:not(.hidden)) #silk-browse,
+    .chart-zoomed #silk-browse {
+        position: static;
+        height: 52px;
+        max-width: 100%;
+        margin: auto;
+        transform: none;
+    }
+
+    #main-page:is(:not(.silk-focus),.chart-zoomed) header:has(#dye-strip-toggle:not([hidden])) {
+        #header-right-controls { top: 48px; }
+        .silk-monitor { position: static; }
+        #silk-browse {
+            position: absolute;
+            inset: 86px var(--silk-header-inset) auto auto;
+            width: 368px;
+            max-width: none;
+            height: 60px;
+            justify-content: center;
+            transform: none;
+        }
+    }
+}
