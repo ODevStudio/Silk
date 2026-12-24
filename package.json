@@ -1,6 +1,6 @@
 {
   "name": "silk-decaid",
-  "version": "0.2.69",
+  "version": "0.2.73",
   "private": true,
   "description": "Silk, a Decaid skin for Decent Espresso machines based on Streamline.js.",
   "license": "GPL-3.0-or-later",

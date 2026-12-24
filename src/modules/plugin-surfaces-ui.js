@@ -9,7 +9,7 @@
 import { getScaleReading, getEspressoEndedAt, getPlugins, callPluginEndpoint, connectPluginPush, closePluginPush, API_BASE_URL, currentMachineState, restoreDisplay, dimDisplay } from './api.js';
 import { isMachineAsleep } from './screensaver-policy.js';
 import { logger } from './logger.js';
-import { getTranslation, fitTelemetry, getCurrentLanguage } from './i18n.js';
+import { getTranslation, fitTelemetry, fitTextToWidth, getCurrentLanguage } from './i18n.js';
 import { languageTag } from './i18n-parser.js';
 import { parseSkinAnswer, skinPlugins, callableEndpoint, liveEndpoint, pushWants, createPushCoalescer,
     nextStepSize, resolveStepSize, formatStepSize, STEPSIZE_MAX, fitNumpadValue, SURFACE_SIZES, SYNC_TILES, scaleDoseFor, pickScreensaverPanel } from './plugin-surfaces.js';
@@ -18,7 +18,7 @@ import { setShotStrip } from './plugin-shot-strip.js';
 import { setMenuEntries, setMenuRunner } from './plugin-menu-items.js';
 import { planTileModes, createCallQueue, tileHasBuiltinOption } from './plugin-modes.js';
 import { getTempUnit } from './units.js';
-import { pluginUiUrl } from '../settings/plugin-view.js';
+import { AUTO_FLOW_CAL_PLUGIN_ID, pluginUiUrl } from '../settings/plugin-view.js';
 import { applyPluginSetAsync, applyPluginStepAsync, isAutoSteamMode, getScreensaverButtonSlot, isScreensaverActive, setScreensaverPanel,
     getStoredStepSize, storeStepSize, setDrawnStepSizes, setupPressAndHold, setDrawnKeepRatio, showToast } from './ui.js';
 
@@ -356,6 +356,25 @@ function buildTileSurface(plugin, surface) {
     return { root, el };
 }
 
+function placeFlowCalibration(plugin, surface, entries) {
+    const label = getTranslation('Flow Multiplier');
+    const placeholder = surface.text === 'Cal \u2014';
+    const display = placeholder ? { ...surface, text: label } : surface;
+    if (entries.some(e => e.surface.tile === 'temperature' && e.surface.kind === 'tile-hint')) {
+        return placeTileSurface(plugin, display);
+    }
+    const row = document.getElementById('temp-value')?.parentElement;
+    if (!row) return null;
+    const { root, el } = buildTileSurface(plugin, display);
+    if (!placeholder) root.setAttribute('aria-label', label + ': ' + surface.text);
+    root.title = getTranslation('Flow calibration');
+    root.className = 'silk-flow-calibration';
+    el.dataset.fitText = '';
+    row.appendChild(root);
+    fitTextToWidth(el);
+    return root;
+}
+
 function placeTileSurface(plugin, surface, size = surface.size || 'small') {
     const tile = TILES[surface.tile];
     const spec = SIZE_SPEC[size];
@@ -691,7 +710,10 @@ function render(rawEntries) {
         if (surface.kind === 'tile-line' && modeTiles.has(surface.tile)) continue;
         const slot = `${surface.kind}:${surface.tile}`;
         if (usedSlots.has(slot) || !TILES[surface.tile]) continue;
-        if (placeTileSurface(plugin, surface)) {
+        const flowShortcut = plugin.id === AUTO_FLOW_CAL_PLUGIN_ID && surface.id === 'flow-calibration'
+            && surface.tile === 'temperature' && surface.kind === 'tile-line' && surface.action?.type === 'open';
+        const placed = flowShortcut ? placeFlowCalibration(plugin, surface, entries) : placeTileSurface(plugin, surface);
+        if (placed) {
             usedSlots.add(slot);
             const a = surface.action;
             if (a?.type === 'stepsize' && !drawnSizes[a.field]) { drawnSizes[a.field] = a.sizes; drawnCustom[a.field] = a.custom === true; }

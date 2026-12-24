@@ -48,6 +48,41 @@ async function checkLayout(page) {
     assert.ok(result.aligned, 'readings flank the profile library');
 }
 
+async function checkFlowCalibration(page) {
+    const shortcut = page.locator('#brew-section button[data-plugin-surface="flow-calibration"]');
+    for (const [text, expected] of [['Cal \u2014', 'Durchflussfaktor'], ['\u00d71.024', '\u00d71.024'], ['M\u00d71.000', 'M\u00d71.000']]) {
+        await page.evaluate(async text => {
+            const { refreshPluginSurfaces } = await import('/src/modules/plugin-surfaces-ui.js');
+            const plugin = { id: 'auto-flow-cal.reaplugin', loaded: true, api: [{ type: 'http', id: 'skin' }, { type: 'http', id: 'ui' }] };
+            const surface = {
+                id: 'flow-calibration', kind: 'tile-line', tile: 'temperature', size: 'medium', text,
+                active: text.startsWith('\u00d7'), action: { type: 'open', view: 'calibration', presentation: 'overlay' },
+            };
+            const fetch = window.fetch;
+            window.fetch = (url, options) => {
+                if (String(url).endsWith('/api/v1/plugins')) return Promise.resolve(Response.json([plugin]));
+                if (String(url).endsWith('/plugins/' + plugin.id + '/skin')) {
+                    return Promise.resolve(Response.json({ version: 1, surfaces: [surface] }));
+                }
+                return fetch(url, options);
+            };
+            try { await refreshPluginSurfaces(); } finally { window.fetch = fetch; }
+        }, text);
+        assert.equal(await shortcut.innerText(), expected);
+        assert.ok(await shortcut.evaluate(button => {
+            const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+            const box = button.getBoundingClientRect();
+            const temp = bounds('#temp-value');
+            const label = button.firstElementChild;
+            return box.top >= temp.bottom - 1 && box.bottom <= bounds('#brew-section').bottom + 1 &&
+                Math.abs(box.left - temp.left) < 1 && Math.abs(temp.top - bounds('#drink-out-value').top) < 1 &&
+                label.scrollWidth <= label.clientWidth + 1;
+        }), 'flow shortcut fits below the setpoint without shifting either value');
+    }
+    await page.evaluate(async () => (await import('/src/modules/plugin-surfaces-ui.js')).refreshPluginSurfaces());
+    assert.equal(await shortcut.count(), 0);
+}
+
 export async function checkDashboard(open) {
     const page = await open(1280, 800, { locale: 'de-DE', hasTouch: true }, '?theme=dark&style=satin');
     const stop = page.locator('#ghc-stop-btn');
@@ -76,6 +111,7 @@ export async function checkDashboard(open) {
     await stop.waitFor({ state: 'hidden' });
     await checkLayout(page);
     assert.equal(await page.innerText('#silk-browse'), 'Profile');
+    await checkFlowCalibration(page);
     await page.locator('#profile-fav-nav [data-side=front] .silk-card-title > span')
         .evaluate(el => { el.textContent = 'Klassischer Hebel mit Vorinfusion'; });
     await checkLayout(page);

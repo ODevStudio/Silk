@@ -105,18 +105,11 @@ function view({ devices, info, preferred, scanning }) {
             <p class="text-[24px] text-[var(--text-primary)]" data-i18n-key="No grinder found. Install its Decaid plugin, then tap Search.">No grinder found. Install its Decaid plugin, then tap Search.</p>
         </div>`;
     return `<div class="flex flex-col gap-[32px] items-start relative w-full max-w-full overflow-x-hidden">
-        <div class="flex items-center w-full">
-            <div class="w-[139px] shrink-0"></div>
-            <p class="flex-1 text-center font-semibold not-italic text-[var(--text-primary)] text-[36px] leading-[1.2]" data-i18n-key="Grinder">Grinder</p>
+        <div class="flex items-center justify-between gap-[24px] w-full">
+            <p class="font-semibold leading-[1.2] text-[var(--text-primary)] text-[30px]" data-i18n-key="Connected Device">Connected Device</p>
             <button type="button" data-search class="w-[139px] shrink-0 ${OUTLINE_BTN} ${scanning ? 'opacity-50' : ''}" ${scanning ? 'disabled' : ''} data-i18n-key="${scanning ? 'Searching' : 'Search'}">${scanning ? 'Searching' : 'Search'}</button>
         </div>
-        ${HR}
-        <div class="flex flex-col gap-[16px] items-start relative w-full">
-            <div class="flex flex-col font-semibold justify-center leading-[0] not-italic relative text-[var(--mimoja-blue-v2)] text-[30px]">
-                <p class="leading-[1.2]" data-i18n-key="Connected Device">Connected Device</p>
-            </div>
-            <div class="w-full">${list}</div>
-        </div>
+        <div class="w-full">${list}</div>
         ${HR}
         ${settingRow('follow', 'Follow Grinder', 'Grind tile follows the grinder.', getGrinderSync('follow'), true)}
         ${HR}

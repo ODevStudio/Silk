@@ -21,11 +21,13 @@ export function setSearchVisible(results, visible) {
 
 export function hideRepeatedHeading(content) {
     const heading = content.querySelector(':scope > div > .font-semibold:first-child');
-    const label = heading?.querySelector(':scope > p:only-child[data-i18n-key]');
-    if (!label || label.dataset.i18nKey !== document.getElementById('settings-current-page').dataset.i18nKey) return;
+    const label = heading?.matches('p') ? heading : heading?.querySelector(':scope > p:only-child');
+    const page = document.getElementById('settings-current-page')?.dataset.i18nKey;
+    if (!page || !label) return;
+    if (!label.hasAttribute('data-page-title') && label.dataset.i18nKey !== page) return;
     heading.hidden = true;
     const divider = heading.nextElementSibling;
-    if (divider?.querySelector(':scope > hr:only-child')) divider.hidden = true;
+    if (divider?.matches('hr') || divider?.querySelector(':scope > hr:only-child')) divider.hidden = true;
 }
 
 export function expandCategory(button) {

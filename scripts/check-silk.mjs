@@ -107,12 +107,12 @@ try {
         const { checkLanguages } = await import('./check-silk-languages.mjs');
         await checkLanguages(open);
     }
-    async function checkHeader(page) {
+    async function checkHeader(page, expectedSlots = 4) {
         await page.waitForSelector('.silk-brand time[datetime]');
         assert.match(await page.innerText('#data-clock'), /^\d{2}:\d{2}$/);
         assert.equal(await page.textContent('#data-clock'), await page.getAttribute('#data-clock', 'datetime'));
         assert.equal(await page.locator('#telemetry-row #data-clock').count(), 0);
-        const aligned = await page.evaluate(() => {
+        const aligned = await page.evaluate(slots => {
             const rect = selector => document.querySelector(selector).getBoundingClientRect();
             const header = rect('#main-page > header');
             const brand = rect('.silk-brand');
@@ -120,13 +120,45 @@ try {
             const clock = rect('#data-clock');
             const actions = rect('#header-right-controls');
             const mid = box => box.y + box.height / 2;
+            const landscape = matchMedia('(orientation: landscape)').matches;
+            const deck = rect('#profile-fav-nav');
+            const band = deck.width ? deck : rect('#silk-readings');
+            const browse = rect('#silk-browse');
+            const center = box => box.x + box.width / 2;
+            const buttons = [...document.querySelectorAll('#header-right-controls button, .help-btn--webview')]
+                .filter(button => button.offsetWidth && getComputedStyle(button).visibility === 'visible');
+            const shift = center(header) - center(band);
+            const fits = landscape
+                ? band.left > brand.right + 10 && band.right < actions.left - 10 &&
+                  (slots === 3 ? Math.abs(shift) < 1 : shift > 0) &&
+                  (!browse.width || Math.abs(center(browse) - center(band)) < 1) &&
+                  buttons.length === slots && buttons.every(button => {
+                      const box = button.getBoundingClientRect();
+                      return box.width >= 52 && box.height >= 52 && Math.abs(mid(box) - mid(actions)) < 1;
+                  })
+                : Math.abs(brand.width - actions.width) < 1;
             return clock.width > 40 && clock.left > title.right && clock.right <= brand.right + 1 &&
                 Math.abs(mid(clock) - mid(title)) < 1 && Math.abs(mid(clock) - mid(actions)) < 1 &&
-                Math.abs(brand.left - header.left - (header.right - actions.right)) < 1 &&
-                Math.abs(brand.width - actions.width) < 1;
-        });
-        assert.ok(aligned, 'clock, logo and tools share a centreline and matching outer margins');
+                Math.abs(brand.left - header.left - (header.right - actions.right)) < 1 && fits;
+        }, expectedSlots);
+        assert.ok(aligned, 'header aligns the profile or live band with ' + expectedSlots + ' touch targets');
     }
+    const tabletHeader = await open(1280, 800, { userAgent: 'Decent', hasTouch: true }, '?ghc');
+    await tabletHeader.waitForSelector('#help-overlay-btn.help-btn--webview');
+    await checkHeader(tabletHeader);
+    await tabletHeader.evaluate(() => window.hideHelpButton());
+    await checkHeader(tabletHeader, 3);
+    await tabletHeader.reload();
+    await tabletHeader.waitForSelector('#help-overlay-btn', { state: 'attached' });
+    await checkHeader(tabletHeader, 3);
+    await tabletHeader.tap('#settings-btn');
+    await tabletHeader.tap('#usermanual-btn');
+    await tabletHeader.tap('label:has(#help-icon-toggle)');
+    await tabletHeader.tap('#cancel-settings-btn');
+    await tabletHeader.waitForSelector('#help-overlay-btn.help-btn--webview');
+    await checkHeader(tabletHeader);
+    await tabletHeader.close();
+    console.log('PASS centered tablet carousel with Help hidden and four controls after restoring Help');
     const p = await open(1280, 800);
     await checkHeader(p);
     await p.waitForFunction(() => document.getElementById('data-weight').textContent === '0.0g');
@@ -523,7 +555,9 @@ try {
     await mobile.fill('#settings-search', 'Dampf');
     await mobile.tap('.settings-search-result');
     await mobile.waitForSelector('#sub-categories-panel [data-category=steam][aria-current=page]');
-    await mobile.getByText('Dampfeinstellungen', { exact: true }).waitFor();
+    await mobile.waitForSelector('#steamTempInput', { state: 'attached' });
+    assert.equal(await mobile.innerText('#settings-current-page'), 'Dampf');
+    assert.ok(!await mobile.getByText('Dampfeinstellungen', { exact: true }).isVisible());
     await mobile.waitForFunction(() => typeof window.calGoToStep === 'function');
     await mobile.evaluate(() => window.calGoToStep(2));
     await mobile.getByText('Schritt 2 von 4 · Rechte Wägezelle', { exact: true }).waitFor();
@@ -602,6 +636,8 @@ try {
         await tablet.tap(`#sub-categories-panel [data-category="${category}"]`);
         await tablet.waitForSelector('#' + control, { state: 'attached' });
         assert.ok(await tablet.isVisible('#settings-content-area button:not(:disabled)'));
+        assert.equal(await tablet.innerText('#settings-current-page'), await tablet.innerText('#sub-categories-panel [aria-current=page]'));
+        assert.ok(!await tablet.isVisible('#settings-content-area > div > .font-semibold:first-child'), category);
     }
     assert.ok(await tablet.evaluate(() => window.skinListRequested));
     const field = await tablet.waitForSelector('#flushTempInput', { state: 'attached' });
@@ -610,6 +646,31 @@ try {
     await tablet.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.ok(await field.evaluate(node => node.isConnected));
     console.log('PASS three settings pages stay usable while the skin list is pending');
+    await tablet.tap('#sub-categories-panel [data-category="de1advanced"]');
+    await tablet.waitForSelector('#settings-content-area [data-i18n-key="Before espresso starts"]');
+    await tablet.tap('#bluetooth-btn');
+    await tablet.tap('#sub-categories-panel [data-category="ble_scale"]');
+    await tablet.waitForSelector('#scan-scale-btn');
+    const body = tablet.locator('#settings-content-area');
+    assert.ok(await body.locator('[data-i18n-key="Connected Device"]').isVisible());
+    assert.ok(!await body.getByText('Scale', { exact: true }).isVisible());
+    await tablet.tap('#calibration-btn');
+    for (const category of ['calib_refillkit', 'calib_voltage']) {
+        await tablet.tap(`#sub-categories-panel [data-category="${category}"]`);
+        const title = await tablet.innerText('#settings-current-page');
+        await body.getByRole('group', { name: title, exact: true }).waitFor();
+        assert.equal(await body.getByText(title, { exact: true }).filter({ visible: true }).count(), 0);
+    }
+    await tablet.tap('#maintenance-btn');
+    await tablet.waitForSelector('[data-procedure-start]');
+    assert.equal(await tablet.innerText('#settings-current-page'), 'Backflush');
+    assert.equal(await body.locator('[data-i18n-key="Clean"]').count(), 1);
+    assert.equal(await body.locator('dialog:not([open]) h3[data-i18n-key="Clean"]').count(), 1);
+    await tablet.tap('[data-procedure-start]');
+    await tablet.waitForSelector('[data-procedure-confirm][open] h3[data-i18n-key="Clean"]');
+    await tablet.tap('[data-procedure-confirm] [data-action="cancel"]');
+    assert.equal(await body.locator('dialog[open]').count(), 0);
+    console.log('PASS single settings titles, distinct subheadings, device search and maintenance confirmation');
     assert.deepEqual(faults, []);
     console.log('PASS GHC gating, settings, no external requests or page errors');
 } finally {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { enableSnapshotReplay } from './simulator-replay.mjs';
 
 async function checkFit(page) {
+    await page.waitForFunction(() => document.getElementById('scaling-container').clientWidth === innerWidth);
     const errors = await page.evaluate(() => {
         const get = selector => document.querySelector(selector);
         const rect = element => element.getBoundingClientRect();
