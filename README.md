@@ -4,19 +4,14 @@ Silk is an independent skin for Decent Espresso machines running [Decaid](https:
 
 [Install Silk](#install-silk) · [Download Silk.zip](https://github.com/ODevStudio/Silk/releases/latest/download/Silk.zip) · [Release notes](https://github.com/ODevStudio/Silk/releases/latest)
 
+## Introduction video
+
+26 seconds, silent · [Download MP4 (1080p, 60 fps)](https://github.com/ODevStudio/Silk/releases/download/v0.2.73/Silk-At-the-Bar.mp4)
+
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/preview/light.png">
-  <img alt="Silk dashboard with the Adaptive profile, an 18 g dose, a 36 g target and the last shot chart" src="docs/preview/dashboard.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/preview/dashboard.png">
+  <img src="docs/preview/at-the-bar.avif" alt="Silk follows an espresso shot, milk temperature, hot water and a group flush, then shows all four themes">
 </picture>
-
-<details>
-<summary><strong>Watch At the Bar</strong> · 26 seconds, silent</summary>
-
-![Silk follows an espresso shot, milk temperature, hot water and a group flush, then shows all four themes](docs/preview/at-the-bar.avif)
-
-[Download the full-resolution MP4](https://github.com/ODevStudio/Silk/releases/download/v0.2.69/Silk-At-the-Bar.mp4) · 1080p, 60 fps
-
-</details>
 
 ## Install Silk
 
@@ -45,7 +40,9 @@ Choose **GitHub Branch**. Enter `ODevStudio/Silk` in **Repository**, leave **Bra
 > [!IMPORTANT]
 > Silk installs alongside Streamline as `streamline.silk`. Both skins use the same Decaid workflow, profiles, favorites and shared settings. Changes in Silk can affect the machine and other skins.
 
-## At the bar
+<a name="at-the-bar"></a>
+
+## Using Silk
 
 On machines with **group-head controls**, start and stop at the group head. Silk shows the chart or gauge automatically. Only machines without those controls show **Coffee**, **Water**, **Steam** and **Flush** buttons on screen.
 
@@ -58,6 +55,11 @@ On machines with **group-head controls**, start and stop at the group head. Silk
 *The screenshots and film use simulated readings and the group-head layout.*
 
 ### Before a shot
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/preview/light.png">
+  <img alt="Silk dashboard with the Adaptive profile, an 18 g dose, a 36 g target and the last shot chart" src="docs/preview/dashboard.png">
+</picture>
 
 - **Profiles:** Swipe, tap a card or use the arrow keys to browse. Open **Profiles** to search. The highlight follows your preview. The check mark stays on the loaded profile until you confirm a change.
 - **Favorites:** Hold a card to edit or replace it. Loading a profile outside your five favorites adds a temporary card.
