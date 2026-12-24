@@ -90,7 +90,7 @@ export const SETTINGS_TREE = {
             { id: 'fontsize', name: 'Display Size', settingsCategory: 'fontsize' },
             { id: 'screensaver', name: 'Screen Saver', settingsCategory: 'screensaver' },
             { id: 'tempunit', name: 'Temperature', settingsCategory: 'tempunit', i18nKey: 'Temperature' },
-            { id: 'sounds', name: 'Enable sounds', settingsCategory: 'sounds' },
+            { id: 'sounds', name: 'Sounds', settingsCategory: 'sounds' },
             { id: 'keyboard-shortcuts', name: 'Keyboard Shortcuts', settingsCategory: 'keyboard_shortcuts' },
             { id: 'homeassistant', name: 'Home Assistant', settingsCategory: 'homeassistant', i18nKey: 'Home Assistant' },
             { id: 'reasettings', name: 'Decaid Settings', settingsCategory: 'rea' }
@@ -105,7 +105,7 @@ export const SETTINGS_TREE = {
     'usermanual': {
         name: 'User Manual',
         subcategories: [
-            { id: 'quickstart', name: 'Quick Start Guide', settingsCategory: 'quickstart', i18nKey: 'Quickstart Guide' },
+            { id: 'quickstart', name: 'Documentation', settingsCategory: 'quickstart' },
             { id: 'talkdecent', name: 'Talk to Decent', settingsCategory: 'talkdecent' },
             { id: 'feedback', name: 'Send Feedback', settingsCategory: 'feedback' }
         ]

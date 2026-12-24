@@ -3259,7 +3259,7 @@ export function initFullscreenHandler() {
 
             updateFullscreenState(); // Set initial state
         } else {
-            fullscreenButton.style.display = 'none'; // Hide button if not supported
+            fullscreenButton.classList.add('hidden');
         }
     } else {
         logger.warn('Fullscreen toggle button with id "fullscreen-toggle-btn" not found.');

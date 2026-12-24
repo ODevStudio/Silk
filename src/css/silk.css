@@ -70,6 +70,7 @@ html[data-theme] body {
 }
 
 #main-page {
+    --silk-header-center: 50%;
     --left-label-text: var(--silk-ink);
     --low-contrast-white: var(--silk-muted);
     --preset-value-color: var(--silk-muted);
@@ -98,6 +99,7 @@ html[data-theme] body {
     --silk-header-inset: 36px;
     --silk-tool-gap: 12px;
     --silk-tool-size: 68px;
+    --silk-tool-icon: 32px;
     background: linear-gradient(118deg, var(--silk-panel), var(--silk-ground));
     border-color: var(--silk-edge);
 }
@@ -120,6 +122,22 @@ html[data-theme] body {
     font-size: 46px;
     font-weight: 650;
     line-height: 1;
+}
+
+@media (orientation: landscape) {
+    #main-page:not(:has(#dye-open-btn:not([hidden]), #header-right-controls [data-plugin-surface])) {
+        .help-webview &,
+        html:not(.is-webview) &:has(#fullscreen-toggle-btn:not(.hidden, [hidden])) {
+            --silk-header-center: calc(50% - 56px);
+        }
+
+        > header {
+            --silk-tool-size: 84px;
+            --silk-tool-icon: 40px;
+        }
+    }
+
+    .silk-brand { width: max-content; }
 }
 
 .silk-brand::before {
@@ -190,14 +208,17 @@ html[data-theme] body {
 #main-page :is(button.header-icon-btn,#settings-btn,#sleep-button,#silk-theme-btn)::before {
     content: "";
     display: block;
-    width: 32px;
-    height: 32px;
+    width: var(--silk-tool-icon, 32px);
+    height: var(--silk-tool-icon, 32px);
     background-color: currentColor;
     -webkit-mask: var(--glyph) center/contain no-repeat;
     mask: var(--glyph) center/contain no-repeat;
 }
 #main-page .header-icon-btn::before { width: 27px; height: 27px; }
-#main-page #fullscreen-toggle-btn svg { width: 35px; height: 35px; }
+#main-page #fullscreen-toggle-btn svg {
+    width: calc(var(--silk-tool-icon) + 3px);
+    height: calc(var(--silk-tool-icon) + 3px);
+}
 
 #main-page #header-right-controls :is([data-plugin-surface],#dye-open-btn) {
     width: auto;

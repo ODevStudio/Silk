@@ -80,8 +80,8 @@ export function initHelpLauncher() {
     const styleLoaded = loadStyle('src/css/help-overlay.css');
     styleLoaded.catch(() => {});
 
-    if (isInWebView() && !helpHidden()) {
-        document.documentElement.classList.add('help-webview');
+    if (isInWebView()) {
+        if (!helpHidden()) document.documentElement.classList.add('help-webview');
         const sync = () => requestAnimationFrame(syncHelpButton);
         // The anchor slot is only laid out once help-overlay.css applies; measuring
         // earlier left the button in its round fallback until some unrelated

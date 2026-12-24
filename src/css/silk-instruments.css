@@ -97,7 +97,7 @@
 #main-page.silk-focus:not(.chart-zoomed) #silk-readings {
     position: absolute;
     top: 0;
-    left: 50%;
+    left: var(--silk-header-center);
     transform: translateX(-50%);
     width: 1160px;
     height: 144px;

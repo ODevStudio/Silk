@@ -27,8 +27,7 @@
 
 /* Webview: keep the home fullscreen-toggle slot open but invisible so the help
    button can occupy it without the header collapsing (Sleep sliding over).
-   The !important beats ui.js's inline display:none (set because the host OS
-   owns fullscreen in a webview). */
+   The !important overrides the hidden class when the host owns fullscreen. */
 .help-webview #main-page #fullscreen-toggle-btn {
     display: flex !important;
     visibility: hidden !important;

@@ -75,7 +75,8 @@
     color: var(--silk-key);
 }
 
-#shot-settings .silk-caption > span::after {
+#shot-settings .silk-caption > span::after,
+#shot-settings .silk-flow-calibration::after {
     content: "";
     display: inline-block;
     background: currentColor;
@@ -120,6 +121,36 @@
     font-size: 18px;
 }
 
+#main-page #shot-settings:has(.silk-flow-calibration) :is(#drink-section,#brew-section) {
+    padding-bottom: 32px;
+}
+#shot-settings .silk-flow-calibration {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 32px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: var(--silk-number-weight);
+    color: var(--silk-muted);
+}
+#shot-settings .silk-flow-calibration span {
+    flex: 1;
+    height: 100%;
+    line-height: 26px;
+}
+#shot-settings .silk-flow-calibration::after {
+    align-self: flex-start;
+    margin: 4px 0 0;
+    width: 17px;
+    height: 17px;
+}
+#shot-settings .silk-flow-calibration [data-active] {
+    color: var(--silk-key);
+    font-weight: 600;
+}
+
 #shot-settings #steam-flow-value::after {
     content: " ml/s";
     font-size: 23px;
@@ -142,7 +173,7 @@
     width: 100%;
     height: fit-content;
 }
-#shot-settings [id$="-section"]:has([data-agent-id$=":tile-mode"],[data-agent-id$=":tile-line"]) {
+#shot-settings [id$="-section"]:has([data-agent-id$=":tile-mode"], > [data-agent-id$=":tile-line"]) {
     gap: 29px;
 }
 #shot-settings [id$="-section"]:has([data-plugin-surface^="mode-presets:"]) [id$="-value"] {

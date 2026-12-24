@@ -67,14 +67,11 @@ function stepDots(milestone, labels) {
 function procedureView({ title, action, description, confirmation, extra = '', confirmExtra = '', confirmLabel = 'Start' }) {
     return `
         <div class="flex flex-col gap-[60px] items-start w-full">
-            <h2 class="font-semibold text-[var(--text-primary)] text-[36px] text-center w-full" data-i18n-key="${title}">${title}</h2>
-            <hr class="border-t border-[var(--border-primary)] w-full">
             <div class="flex flex-col gap-[30px] w-full">
-                <div class="flex items-center justify-between w-full">
-                    <p class="font-semibold text-[var(--mimoja-blue-v2)] text-[30px]" data-i18n-key="${title}">${title}</p>
-                    <button type="button" data-action="${action}" data-procedure-start class="${PRIMARY_BTN}" data-i18n-key="Start">Start</button>
+                <div class="flex items-center justify-between gap-[30px] w-full">
+                    <p class="font-normal leading-[1.4] text-[var(--text-primary)] text-[24px]" data-i18n-key="${description}">${description}</p>
+                    <button type="button" data-action="${action}" data-procedure-start class="shrink-0 ${PRIMARY_BTN}" data-i18n-key="Start">Start</button>
                 </div>
-                <p class="font-normal leading-[1.4] text-[var(--text-primary)] text-[24px] w-full" data-i18n-key="${description}">${description}</p>
                 ${extra}
                 <div class="flex flex-col gap-[16px] w-full" role="status" aria-live="polite" data-procedure-progress hidden>
                     <div class="flex items-center justify-center w-full" style="gap:10px" data-procedure-dots></div>

@@ -20,7 +20,7 @@
     position: absolute;
     top: var(--deck-top);
     height: var(--deck-height);
-    left: 50% !important;
+    left: var(--silk-header-center) !important;
     right: auto !important;
     transform: translateX(-50%);
     width: var(--deck-width);
@@ -161,7 +161,7 @@
     top: 50%;
     height: 100%;
     padding: 0 16px;
-    left: 50%;
+    left: var(--silk-header-center);
     transform: translate(-50%, -50%);
     font-size: 23px;
     font-weight: 550;
@@ -189,7 +189,11 @@
     color: var(--silk-ink);
     box-shadow: var(--silk-rise), inset 0 0 0 1.5px var(--satin-selection, var(--silk-edge));
 }
-#main-page #header-right-controls { max-width: 328px; flex-wrap: wrap; justify-content: flex-end; }
+#main-page #header-right-controls {
+    max-width: max(328px, 4 * var(--silk-tool-size) + 3 * var(--silk-tool-gap));
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
 
 @media (hover: hover) {
     #main-page #profile-fav-nav button:not([hidden]):hover {
