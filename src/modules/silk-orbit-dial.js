@@ -55,8 +55,8 @@ function water(svgRoot, disc) {
     const pool = svg(disc, 'g', { class: 'orbit-water orbit-pool' });
     for (const y of [0, 4, 8]) {
         svg(pool, 'path', {
-            class: 'orbit-wave', transform: 'translate(0 ' + y + ')',
-            d: 'M-408 0 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V350 H-408Z',
+            class: 'orbit-wave',
+            d: 'M-408 ' + y + ' q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V350 H-408Z',
             stroke: 'url(#orbit-surface)', 'stroke-width': 1.4, opacity: y ? .52 : 1,
             fill: 'currentColor', 'fill-opacity': .11
         });

@@ -28,6 +28,16 @@ async function checkFit(page) {
 }
 
 async function checkGroupHead(page) {
+    await page.addInitScript(() => {
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = (...args) => !/cq[wh]/.test(args.join(' ')) && supports(...args);
+    });
+    await page.route('**/silk-orbit.css', async route => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(/cq[wh]\b/g, 'unknownunit')
+            .replace(/\btranslate:/g, 'unsupported-translate:');
+        await route.fulfill({ response, body });
+    });
     await enableSnapshotReplay(page, '?ghc&theme=dark&style=satin');
     await page.waitForSelector('#plotly-chart canvas');
     await page.waitForFunction(() => window.getIsScaleConnected?.() &&
@@ -48,6 +58,17 @@ async function checkGroupHead(page) {
     await checkFit(page);
     await send('steam', 'pouring');
     await page.waitForSelector('#silk-orbit[data-running]');
+    await page.waitForFunction(() => {
+        const panel = document.querySelector('#silk-orbit');
+        const dial = panel.querySelector('.orbit-dial');
+        const width = Math.min(panel.clientWidth * .55, panel.clientHeight * .91);
+        const center = el => {
+            const r = el.getBoundingClientRect();
+            return r.x + r.width / 2;
+        };
+        return Math.abs(dial.offsetWidth - width) < 2 && Math.abs(center(panel) - center(dial)) < 1 &&
+            Math.abs(center(panel) - center(panel.querySelector('.orbit-main'))) < 1;
+    });
     await send('steam', 'pausedSteam');
     assert.match(await back.innerText(), /Pause/);
     assert.ok(!await page.isVisible('#silk-orbit[data-running]'));
@@ -137,5 +158,5 @@ export async function checkOrbit(open) {
     await standard.waitForSelector('#silk-orbit', { state: 'hidden' });
     await standard.close();
     await checkGroupHead(await open(1194, 834));
-    console.log('PASS Orbit delivery, milk and timed steam, water, rinse, dashboard return, stop, units, reduced motion and GHC');
+    console.log('PASS Orbit delivery, milk and timed steam, water, rinse, dashboard return, stop, units, reduced motion and GHC on legacy CSS');
 }

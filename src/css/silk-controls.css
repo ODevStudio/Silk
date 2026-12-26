@@ -203,6 +203,7 @@
     display: block;
     width: 30px;
     height: 36px;
+    -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
     background: currentColor;
 }

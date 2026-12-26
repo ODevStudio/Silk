@@ -98,6 +98,7 @@ html[data-theme=light] #settings-body #settings-search + svg { display: none; }
     height: 26px;
     vertical-align: middle;
     margin-inline-end: 10px;
+    -webkit-mask: url(../ui/lucide/check.svg) center/contain no-repeat;
     mask: url(../ui/lucide/check.svg) center/contain no-repeat;
     background: currentColor;
 }
@@ -129,6 +130,7 @@ html[data-theme=light] #settings-body #settings-search + svg { display: none; }
     height: 26px;
     flex: none;
     background: currentColor;
+    -webkit-mask: url(../ui/lucide/chevron-right.svg) center/contain no-repeat;
     mask: url(../ui/lucide/chevron-right.svg) center/contain no-repeat;
     margin-inline-start: auto;
 }
@@ -171,6 +173,7 @@ html[data-theme=light] #settings-body #settings-search + svg { display: none; }
     flex: none;
     color: var(--silk-muted);
     background-color: currentColor;
+    -webkit-mask: var(--glyph) center/contain no-repeat;
     mask: var(--glyph) center/contain no-repeat;
 }
 #settings-body button[aria-current=page]::before { color: var(--silk-key); }
@@ -244,6 +247,7 @@ html[data-theme=light] #settings-body #settings-search + svg { display: none; }
     width: 34px;
     height: 34px;
     background: currentColor;
+    -webkit-mask: var(--glyph) center/contain no-repeat;
     mask: var(--glyph) center/contain no-repeat;
 }
 .sleep-switch, .schedule-days label {
