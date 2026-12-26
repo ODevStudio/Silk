@@ -39,7 +39,7 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     position: absolute;
     top: var(--silk-tools-y);
     left: 50%;
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
     height: 76px;
     padding-inline: 30px;
     border-radius: 48px;
@@ -64,6 +64,7 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     width: 34px;
     height: 34px;
     background: var(--silk-muted);
+    -webkit-mask: url(../ui/lucide/panels-top-left.svg) center/contain no-repeat;
     mask: url(../ui/lucide/panels-top-left.svg) center/contain no-repeat;
 }
 
@@ -74,6 +75,8 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     position: relative;
     overflow: hidden;
     container: orbit / size;
+    --orbit-width: 100cqw;
+    --orbit-height: 100cqh;
     color: var(--silk-ink);
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -87,12 +90,12 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
 }
 #silk-orbit :is(.orbit-side,.orbit-dial,.orbit-main,.orbit-goal) {
     position: absolute;
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
     top: 50%;
     left: 50%;
 }
 #silk-orbit .orbit-dial {
-    --diameter: min(55cqw, 91cqh);
+    --diameter: min(.55 * var(--orbit-width), .91 * var(--orbit-height));
     width: var(--diameter);
     height: var(--diameter);
 }
@@ -151,6 +154,7 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     height: 52px;
     margin: 0 auto 20px;
     background: var(--orbit-color);
+    -webkit-mask: var(--orbit-icon) center/contain no-repeat;
     mask: var(--orbit-icon) center/contain no-repeat;
 }
 
@@ -186,10 +190,10 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     }
     #main-page[data-orbit] #ghc-controls button:not([hidden]) { height: 144px; font-size: 28px; }
     #silk-orbit .orbit-dial {
-        --diameter: min(92cqw, 68cqh);
-        top: calc(50% - min(15cqh, 158px));
+        --diameter: min(.92 * var(--orbit-width), .68 * var(--orbit-height));
+        top: calc(50% - min(.15 * var(--orbit-height), 158px));
     }
-    #silk-orbit .orbit-side { top: calc(50% + min(35cqh, 440px)); width: 36%; }
+    #silk-orbit .orbit-side { top: calc(50% + min(.35 * var(--orbit-height), 440px)); width: 36%; }
     #silk-orbit .orbit-left { left: 25%; }
     #silk-orbit .orbit-right { left: 75%; }
     #silk-orbit .orbit-side::before { margin-bottom: 12px; }
@@ -204,6 +208,8 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     #silk-orbit .orbit-side::before { display: none; }
     #silk-orbit .orbit-side dd { margin-top: 6px; font-size: 55px; }
 }
+#silk-orbit[data-compact] .orbit-side::before { display: none; }
+#silk-orbit[data-compact] .orbit-side dd { margin-top: 6px; font-size: 55px; }
 
 #silk-orbit svg :is(.orbit-rinse,.orbit-water,.orbit-steam) { display: none; }
 [data-orbit=steam] #silk-orbit svg .orbit-steam,
@@ -232,14 +238,14 @@ body:has(#main-page[data-orbit] + #subpage-host:empty) #app-toast { max-width: 7
     #silk-orbit[data-running] .orbit-jet { animation: orbit-jet .47s linear infinite; }
     #silk-orbit[data-running] .orbit-ripple { animation: orbit-ripple 2.24s linear infinite; }
 }
-@keyframes orbit-enter { from { opacity: .4; transform: scale(.93); } }
+@keyframes orbit-enter { from { opacity: .4; transform: translate(-50%, -50%) scale(.93); } }
 @keyframes orbit-vapor {
     from { transform: skewX(-11deg) translateY(3px); opacity: .72; }
     to { transform: skewX(11deg) translateY(-3px); opacity: 1; }
 }
 @keyframes orbit-wave { to { transform: translateX(-288px); } }
 @keyframes orbit-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
-@keyframes orbit-swell { from { translate: 60px 0; } to { translate: -60px 0; } }
+@keyframes orbit-swell { from { transform: translateX(60px); } to { transform: translateX(-60px); } }
 @keyframes orbit-bubble {
     from { transform: translateY(195px); opacity: 0; }
     70% { opacity: .45; }

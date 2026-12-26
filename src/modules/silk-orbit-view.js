@@ -38,9 +38,21 @@ function metricView(row) {
     };
 }
 
+function supportLegacyPanelSize(panel) {
+    if (CSS.supports('width', '1cqw')) return;
+    new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        if (!width || !height) return;
+        panel.style.setProperty('--orbit-width', width + 'px');
+        panel.style.setProperty('--orbit-height', height + 'px');
+        panel.toggleAttribute('data-compact', width < 1100 && height < 820);
+    }).observe(panel);
+}
+
 export function initOrbitView() {
     const main = document.getElementById('main-page');
     const panel = document.getElementById('silk-orbit');
+    supportLegacyPanelSize(panel);
     const back = document.getElementById('silk-orbit-back');
     const open = document.getElementById('silk-orbit-open');
     const name = back.querySelector('span');

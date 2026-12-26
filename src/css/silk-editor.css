@@ -20,6 +20,7 @@
     width: 30px;
     height: 30px;
     margin-right: 18px;
+    -webkit-mask: url(../ui/lucide/pencil-line.svg) center/contain no-repeat;
     mask: url(../ui/lucide/pencil-line.svg) center/contain no-repeat;
     background-color: var(--silk-muted);
 }

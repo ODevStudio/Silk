@@ -68,9 +68,11 @@
 #cupwarmer-info-container[aria-pressed=true] [role=img] { color: var(--silk-key); }
 #cupwarmer-text[data-i18n-label="Pre-warming"] { --meter-icon: url(../ui/lucide/clock-3.svg); }
 
-#tank-info-container [role=img] {
-    --fill: calc(var(--tank-fill, 0) * 100%);
-    background: linear-gradient(to top, currentColor var(--fill), color-mix(in srgb, currentColor 50%, transparent) var(--fill));
+@supports (color: color-mix(in srgb, black, transparent)) {
+    #tank-info-container [role=img] {
+        --fill: calc(var(--tank-fill, 0) * 100%);
+        background: linear-gradient(to top, currentColor var(--fill), color-mix(in srgb, currentColor 50%, transparent) var(--fill));
+    }
 }
 #tank-info-container.silk-low [role=img] {
     background: var(--silk-weight);

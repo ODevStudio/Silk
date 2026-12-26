@@ -43,9 +43,10 @@
     background: currentColor;
     width: 30px;
     height: 30px;
+    -webkit-mask: url(../ui/lucide/chevron-right.svg) center/contain no-repeat;
     mask: url(../ui/lucide/chevron-right.svg) center/contain no-repeat;
 }
-#history-prev-btn::before { rotate: 180deg; }
+#history-prev-btn::before { transform: rotate(180deg); }
 .silk-history-nav button:hover { color: var(--silk-key); }
 .silk-history-nav button.invisible {
     visibility: visible;

@@ -10,6 +10,18 @@ import { join } from 'node:path';
 const ROOTS = ['src', 'index.html'];
 const SKIP = /\.min\.js$/;
 
+test('Silk icon masks work on WebViews requiring the WebKit prefix', () => {
+    const missing = [];
+    for (const name of readdirSync('src/css').filter(name => /^silk.*\.css$/.test(name))) {
+        const css = readFileSync(join('src/css', name), 'utf8');
+        for (const rule of css.split('}')) {
+            const mask = rule.match(/(?:^|\s)(mask:\s*(?:url|var)\([^;]+;)/);
+            if (mask && !rule.includes('-webkit-' + mask[1])) missing.push(name + ': ' + mask[1]);
+        }
+    }
+    assert.deepEqual(missing, []);
+});
+
 // API -> first Chromium version that shipped it.
 const BANNED = [
     [/\.at\(\s*-?\d/g, 'Array.prototype.at (Chromium 92)'],

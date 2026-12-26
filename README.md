@@ -6,7 +6,7 @@ Silk is an independent skin for Decent Espresso machines running [Decaid](https:
 
 ## Introduction video
 
-26 seconds, silent · [Download MP4 (1080p, 60 fps)](https://github.com/ODevStudio/Silk/releases/download/v0.2.73/Silk-At-the-Bar.mp4)
+26 seconds, silent · [Download MP4 (1080p, 60 fps)](https://github.com/ODevStudio/Silk/releases/download/v0.2.74/Silk-Introduction.mp4)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/preview/dashboard.png">
@@ -29,6 +29,8 @@ In Decaid, open **Launcher > Skins**, tap the cogwheel and choose **Install skin
 2. Leave it zipped. In **Install skin**, choose **ZIP file** and select **Silk.zip**.
 
 After either method, select **Silk** under **Active Skin** and tap **Go to skin** (**Open in Browser** on Linux).
+
+**Updating?** On Decaid versions that support side-by-side installations, use the same GitHub source to update in place. Each local ZIP import creates a separate copy. Check the version under **Active Skin** before opening Silk.
 
 <details>
 <summary>Install the development build instead</summary>
@@ -106,9 +108,9 @@ respects the system's reduced motion preference.
 - Profile cards, the library and the favorite picker show programmed peak pressure, peak flow and starting temperature when available.
 - The library's toolbar star filters favorites. A row's star lets you assign, replace or clear a favorite without loading the profile. Empty slots appear only when assigning a favorite.
 - Open **Settings** from the top bar. To manage grinders, tap the settings icon in **Grind size**.
-- The header shows water and steam temperatures, tank level and scale weight. The wave icon reflects calibrated tank volume even when the reading is in millimetres.
+- The header shows water and steam temperatures, tank level and scale weight. The wave icon reflects calibrated tank volume even when the reading is in millimetres. Older WebViews show a solid wave icon instead of the fill gradient.
 - Steam time, steam flow, hot water volume and water temperature have separate controls. On Bengle, the header also shows the cup warmer and, with the probe attached, milk temperature. A milk temperature target replaces steam time, not steam flow.
-- With DYE2 enabled, the tabs below the clock switch between profile favorites (**P**), automatic favorites (**F**) and recipes (**R**).
+- With DYE2 enabled, the tabs below the clock switch between profile favorites (**P**), automatic favorites (**F**) and recipes (**R**). Recipe buttons show names only. Choose **P** to see profile targets and icons.
 
 </details>
 
